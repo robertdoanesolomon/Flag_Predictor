@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-25 11:11 UTC",
+ "generated": "2026-11-29 14:34 UTC",
  "years": "1993/94-2025/26",
  "skill": [
   {
@@ -18,7 +18,7 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": 0.042,
+   "skill": 0.041,
    "mae": 3.5,
    "mae_clim": 3.7,
    "in_range": 0.92,
@@ -40,7 +40,7 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.09,
+   "skill": 0.091,
    "mae": 2.1,
    "mae_clim": 2.6,
    "in_range": 0.88,
@@ -51,10 +51,10 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "up to 1 month",
-   "skill": 0.068,
+   "skill": 0.069,
    "mae": 3.4,
    "mae_clim": 3.7,
-   "in_range": 0.94,
+   "in_range": 0.95,
    "n": 66
   },
   {
@@ -73,7 +73,7 @@
    "period": "Christmas Vac",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": 0.022,
+   "skill": 0.021,
    "mae": 10.4,
    "mae_clim": 10.2,
    "in_range": 0.86,
@@ -85,7 +85,7 @@
    "flag": "green",
    "lead": "3-4 months",
    "skill": 0.034,
-   "mae": 10.3,
+   "mae": 10.4,
    "mae_clim": 10.2,
    "in_range": 0.88,
    "n": 33
@@ -106,7 +106,7 @@
    "period": "Christmas Vac",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.297,
+   "skill": 0.296,
    "mae": 7.3,
    "mae_clim": 10.2,
    "in_range": 0.94,
@@ -117,10 +117,10 @@
    "period": "Christmas Vac",
    "flag": "red",
    "lead": "1-2 months",
-   "skill": 0.152,
+   "skill": 0.153,
    "mae": 7.3,
    "mae_clim": 8.2,
-   "in_range": 0.92,
+   "in_range": 0.91,
    "n": 66
   },
   {
@@ -128,7 +128,7 @@
    "period": "Christmas Vac",
    "flag": "red",
    "lead": "2-3 months",
-   "skill": 0.005,
+   "skill": 0.004,
    "mae": 8.5,
    "mae_clim": 8.2,
    "in_range": 0.91,
@@ -150,10 +150,10 @@
    "period": "Christmas Vac",
    "flag": "red",
    "lead": "during",
-   "skill": 0.201,
+   "skill": 0.202,
    "mae": 3.6,
    "mae_clim": 4.9,
-   "in_range": 0.91,
+   "in_range": 0.89,
    "n": 66
   },
   {
@@ -162,7 +162,7 @@
    "flag": "red",
    "lead": "up to 1 month",
    "skill": 0.265,
-   "mae": 6.0,
+   "mae": 6.1,
    "mae_clim": 8.2,
    "in_range": 0.92,
    "n": 66
@@ -172,9 +172,9 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.107,
+   "skill": 0.111,
    "mae": 2.6,
-   "mae_clim": 2.9,
+   "mae_clim": 2.8,
    "in_range": 0.89,
    "n": 66
   },
@@ -183,9 +183,9 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": 0.115,
+   "skill": 0.118,
    "mae": 2.5,
-   "mae_clim": 2.9,
+   "mae_clim": 2.8,
    "in_range": 0.94,
    "n": 66
   },
@@ -196,7 +196,7 @@
    "lead": "3-4 months",
    "skill": 0.04,
    "mae": 2.9,
-   "mae_clim": 2.9,
+   "mae_clim": 2.8,
    "in_range": 0.91,
    "n": 66
   },
@@ -205,9 +205,9 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "4+ months",
-   "skill": 0.004,
+   "skill": 0.003,
    "mae": 2.8,
-   "mae_clim": 2.9,
+   "mae_clim": 2.8,
    "in_range": 0.88,
    "n": 165
   },
@@ -216,7 +216,7 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.156,
+   "skill": 0.158,
    "mae": 1.3,
    "mae_clim": 1.4,
    "in_range": 0.94,
@@ -227,8 +227,8 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "up to 1 month",
-   "skill": 0.152,
-   "mae": 2.5,
+   "skill": 0.154,
+   "mae": 2.4,
    "mae_clim": 2.8,
    "in_range": 0.94,
    "n": 70
@@ -238,10 +238,10 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "1-2 months",
-   "skill": 0.113,
-   "mae": 6.1,
-   "mae_clim": 6.6,
-   "in_range": 0.91,
+   "skill": 0.115,
+   "mae": 6.0,
+   "mae_clim": 6.5,
+   "in_range": 0.92,
    "n": 66
   },
   {
@@ -249,9 +249,9 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": 0.111,
-   "mae": 6.0,
-   "mae_clim": 6.6,
+   "skill": 0.113,
+   "mae": 5.9,
+   "mae_clim": 6.5,
    "in_range": 0.91,
    "n": 66
   },
@@ -262,7 +262,7 @@
    "lead": "3-4 months",
    "skill": 0.057,
    "mae": 6.4,
-   "mae_clim": 6.6,
+   "mae_clim": 6.5,
    "in_range": 0.88,
    "n": 66
   },
@@ -273,7 +273,7 @@
    "lead": "4+ months",
    "skill": 0.0,
    "mae": 6.6,
-   "mae_clim": 6.6,
+   "mae_clim": 6.5,
    "in_range": 0.88,
    "n": 165
   },
@@ -282,10 +282,10 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "during",
-   "skill": 0.207,
+   "skill": 0.208,
    "mae": 3.1,
    "mae_clim": 3.3,
-   "in_range": 0.93,
+   "in_range": 0.92,
    "n": 83
   },
   {
@@ -293,9 +293,9 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.083,
+   "skill": 0.084,
    "mae": 6.0,
-   "mae_clim": 6.4,
+   "mae_clim": 6.3,
    "in_range": 0.89,
    "n": 70
   },
@@ -315,10 +315,10 @@
    "period": "Easter Vac",
    "flag": "red",
    "lead": "2-3 months",
-   "skill": 0.079,
+   "skill": 0.078,
    "mae": 3.5,
    "mae_clim": 3.8,
-   "in_range": 0.88,
+   "in_range": 0.89,
    "n": 66
   },
   {
@@ -370,10 +370,10 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.064,
-   "mae": 5.5,
-   "mae_clim": 5.6,
-   "in_range": 0.83,
+   "skill": 0.066,
+   "mae": 5.4,
+   "mae_clim": 5.7,
+   "in_range": 0.82,
    "n": 66
   },
   {
@@ -381,10 +381,10 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": 0.077,
-   "mae": 5.6,
-   "mae_clim": 5.6,
-   "in_range": 0.83,
+   "skill": 0.079,
+   "mae": 5.5,
+   "mae_clim": 5.7,
+   "in_range": 0.85,
    "n": 66
   },
   {
@@ -392,9 +392,9 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "3-4 months",
-   "skill": 0.028,
+   "skill": 0.029,
    "mae": 5.6,
-   "mae_clim": 5.6,
+   "mae_clim": 5.7,
    "in_range": 0.82,
    "n": 66
   },
@@ -403,9 +403,9 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "4+ months",
-   "skill": 0.014,
+   "skill": 0.015,
    "mae": 5.6,
-   "mae_clim": 5.6,
+   "mae_clim": 5.7,
    "in_range": 0.82,
    "n": 33
   },
@@ -414,10 +414,10 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.134,
+   "skill": 0.139,
    "mae": 2.9,
    "mae_clim": 3.5,
-   "in_range": 0.88,
+   "in_range": 0.87,
    "n": 132
   },
   {
@@ -425,9 +425,9 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "up to 1 month",
-   "skill": 0.115,
+   "skill": 0.118,
    "mae": 5.3,
-   "mae_clim": 5.6,
+   "mae_clim": 5.7,
    "in_range": 0.82,
    "n": 66
   },
@@ -436,9 +436,9 @@
    "period": "Hilary",
    "flag": "green",
    "lead": "1-2 months",
-   "skill": 0.158,
-   "mae": 14.6,
-   "mae_clim": 17.8,
+   "skill": 0.161,
+   "mae": 14.5,
+   "mae_clim": 17.9,
    "in_range": 0.83,
    "n": 66
   },
@@ -447,9 +447,9 @@
    "period": "Hilary",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": 0.142,
+   "skill": 0.143,
    "mae": 15.2,
-   "mae_clim": 17.8,
+   "mae_clim": 17.9,
    "in_range": 0.82,
    "n": 66
   },
@@ -459,8 +459,8 @@
    "flag": "green",
    "lead": "3-4 months",
    "skill": 0.023,
-   "mae": 17.2,
-   "mae_clim": 17.8,
+   "mae": 17.3,
+   "mae_clim": 17.9,
    "in_range": 0.83,
    "n": 66
   },
@@ -470,8 +470,8 @@
    "flag": "green",
    "lead": "4+ months",
    "skill": 0.013,
-   "mae": 17.8,
-   "mae_clim": 17.8,
+   "mae": 17.9,
+   "mae_clim": 17.9,
    "in_range": 0.82,
    "n": 33
   },
@@ -480,9 +480,9 @@
    "period": "Hilary",
    "flag": "green",
    "lead": "during",
-   "skill": 0.323,
+   "skill": 0.327,
    "mae": 6.4,
-   "mae_clim": 9.9,
+   "mae_clim": 10.1,
    "in_range": 0.9,
    "n": 132
   },
@@ -491,9 +491,9 @@
    "period": "Hilary",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.268,
-   "mae": 12.5,
-   "mae_clim": 17.8,
+   "skill": 0.27,
+   "mae": 12.4,
+   "mae_clim": 17.9,
    "in_range": 0.83,
    "n": 66
   },
@@ -525,7 +525,7 @@
    "flag": "red",
    "lead": "3-4 months",
    "skill": -0.007,
-   "mae": 14.3,
+   "mae": 14.4,
    "mae_clim": 14.9,
    "in_range": 0.85,
    "n": 66
@@ -546,9 +546,9 @@
    "period": "Hilary",
    "flag": "red",
    "lead": "during",
-   "skill": 0.248,
+   "skill": 0.249,
    "mae": 5.2,
-   "mae_clim": 7.3,
+   "mae_clim": 7.4,
    "in_range": 0.89,
    "n": 132
   },
@@ -568,7 +568,7 @@
    "period": "Michaelmas",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.07,
+   "skill": 0.072,
    "mae": 4.7,
    "mae_clim": 5.5,
    "in_range": 0.83,
@@ -579,10 +579,10 @@
    "period": "Michaelmas",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.132,
+   "skill": 0.133,
    "mae": 2.0,
    "mae_clim": 2.7,
-   "in_range": 0.87,
+   "in_range": 0.88,
    "n": 137
   },
   {
@@ -590,7 +590,7 @@
    "period": "Michaelmas",
    "flag": "amber",
    "lead": "up to 1 month",
-   "skill": 0.107,
+   "skill": 0.108,
    "mae": 3.7,
    "mae_clim": 4.6,
    "in_range": 0.86,
@@ -615,7 +615,7 @@
    "skill": 0.27,
    "mae": 4.7,
    "mae_clim": 6.6,
-   "in_range": 0.86,
+   "in_range": 0.87,
    "n": 137
   },
   {
@@ -623,7 +623,7 @@
    "period": "Michaelmas",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.093,
+   "skill": 0.094,
    "mae": 9.7,
    "mae_clim": 10.1,
    "in_range": 0.89,
@@ -634,7 +634,7 @@
    "period": "Michaelmas",
    "flag": "red",
    "lead": "1-2 months",
-   "skill": 0.032,
+   "skill": 0.031,
    "mae": 5.4,
    "mae_clim": 5.4,
    "in_range": 0.91,
@@ -656,7 +656,7 @@
    "period": "Michaelmas",
    "flag": "red",
    "lead": "up to 1 month",
-   "skill": 0.091,
+   "skill": 0.09,
    "mae": 5.4,
    "mae_clim": 5.5,
    "in_range": 0.9,
@@ -667,7 +667,7 @@
    "period": "Trinity",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.025,
+   "skill": 0.024,
    "mae": 2.2,
    "mae_clim": 2.1,
    "in_range": 0.86,
@@ -678,7 +678,7 @@
    "period": "Trinity",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": -0.04,
+   "skill": -0.037,
    "mae": 2.2,
    "mae_clim": 2.1,
    "in_range": 0.85,
@@ -712,7 +712,7 @@
    "flag": "amber",
    "lead": "during",
    "skill": 0.157,
-   "mae": 0.4,
+   "mae": 0.5,
    "mae_clim": 0.5,
    "in_range": 0.96,
    "n": 136
@@ -725,7 +725,7 @@
    "skill": 0.164,
    "mae": 1.8,
    "mae_clim": 2.1,
-   "in_range": 0.89,
+   "in_range": 0.88,
    "n": 66
   },
   {
@@ -744,7 +744,7 @@
    "period": "Trinity",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": -0.061,
+   "skill": -0.059,
    "mae": 3.1,
    "mae_clim": 3.0,
    "in_range": 0.89,
@@ -791,7 +791,7 @@
    "skill": 0.136,
    "mae": 2.6,
    "mae_clim": 3.0,
-   "in_range": 0.94,
+   "in_range": 0.95,
    "n": 66
   },
   {
@@ -810,7 +810,7 @@
    "period": "Trinity",
    "flag": "red",
    "lead": "2-3 months",
-   "skill": -0.093,
+   "skill": -0.092,
    "mae": 0.9,
    "mae_clim": 0.9,
    "in_range": 0.88,
@@ -821,7 +821,7 @@
    "period": "Trinity",
    "flag": "red",
    "lead": "3-4 months",
-   "skill": -0.036,
+   "skill": -0.035,
    "mae": 0.9,
    "mae_clim": 0.9,
    "in_range": 0.89,
@@ -865,8 +865,8 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.082,
-   "mae": 1.8,
+   "skill": 0.083,
+   "mae": 1.9,
    "mae_clim": 2.0,
    "in_range": 0.92,
    "n": 66
@@ -876,10 +876,10 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": 0.035,
+   "skill": 0.034,
    "mae": 1.8,
    "mae_clim": 2.0,
-   "in_range": 0.89,
+   "in_range": 0.88,
    "n": 66
   },
   {
@@ -887,8 +887,8 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "3-4 months",
-   "skill": 0.031,
-   "mae": 1.8,
+   "skill": 0.03,
+   "mae": 1.9,
    "mae_clim": 2.0,
    "in_range": 0.91,
    "n": 33
@@ -898,7 +898,7 @@
    "period": "Christmas Vac",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.062,
+   "skill": 0.064,
    "mae": 0.9,
    "mae_clim": 1.0,
    "in_range": 0.88,
@@ -920,7 +920,7 @@
    "period": "Christmas Vac",
    "flag": "blue",
    "lead": "1-2 months",
-   "skill": 0.003,
+   "skill": 0.004,
    "mae": 4.1,
    "mae_clim": 4.0,
    "in_range": 0.91,
@@ -931,8 +931,8 @@
    "period": "Christmas Vac",
    "flag": "blue",
    "lead": "2-3 months",
-   "skill": 0.001,
-   "mae": 4.2,
+   "skill": 0.002,
+   "mae": 4.3,
    "mae_clim": 4.0,
    "in_range": 0.89,
    "n": 66
@@ -942,7 +942,7 @@
    "period": "Christmas Vac",
    "flag": "blue",
    "lead": "3-4 months",
-   "skill": 0.011,
+   "skill": 0.012,
    "mae": 4.2,
    "mae_clim": 4.0,
    "in_range": 0.91,
@@ -953,7 +953,7 @@
    "period": "Christmas Vac",
    "flag": "blue",
    "lead": "during",
-   "skill": 0.052,
+   "skill": 0.051,
    "mae": 2.6,
    "mae_clim": 2.8,
    "in_range": 0.85,
@@ -964,10 +964,10 @@
    "period": "Christmas Vac",
    "flag": "blue",
    "lead": "up to 1 month",
-   "skill": 0.029,
+   "skill": 0.03,
    "mae": 4.0,
    "mae_clim": 4.0,
-   "in_range": 0.85,
+   "in_range": 0.86,
    "n": 66
   },
   {
@@ -986,7 +986,7 @@
    "period": "Christmas Vac",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": 0.048,
+   "skill": 0.049,
    "mae": 10.5,
    "mae_clim": 10.3,
    "in_range": 0.91,
@@ -1011,7 +1011,7 @@
    "skill": 0.431,
    "mae": 2.5,
    "mae_clim": 4.9,
-   "in_range": 0.97,
+   "in_range": 0.95,
    "n": 66
   },
   {
@@ -1022,7 +1022,7 @@
    "skill": 0.295,
    "mae": 7.4,
    "mae_clim": 10.3,
-   "in_range": 0.88,
+   "in_range": 0.86,
    "n": 66
   },
   {
@@ -1030,10 +1030,10 @@
    "period": "Christmas Vac",
    "flag": "red",
    "lead": "1-2 months",
-   "skill": 0.163,
+   "skill": 0.164,
    "mae": 7.5,
    "mae_clim": 8.5,
-   "in_range": 0.92,
+   "in_range": 0.94,
    "n": 66
   },
   {
@@ -1041,7 +1041,7 @@
    "period": "Christmas Vac",
    "flag": "red",
    "lead": "2-3 months",
-   "skill": 0.006,
+   "skill": 0.007,
    "mae": 8.9,
    "mae_clim": 8.5,
    "in_range": 0.91,
@@ -1085,7 +1085,7 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": 0.13,
+   "skill": 0.127,
    "mae": 1.0,
    "mae_clim": 1.1,
    "in_range": 0.89,
@@ -1096,7 +1096,7 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": 0.139,
+   "skill": 0.136,
    "mae": 0.9,
    "mae_clim": 1.1,
    "in_range": 0.88,
@@ -1107,7 +1107,7 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "3-4 months",
-   "skill": 0.034,
+   "skill": 0.035,
    "mae": 1.2,
    "mae_clim": 1.1,
    "in_range": 0.88,
@@ -1129,7 +1129,7 @@
    "period": "Easter Vac",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.14,
+   "skill": 0.141,
    "mae": 0.5,
    "mae_clim": 0.5,
    "in_range": 0.95,
@@ -1143,7 +1143,7 @@
    "skill": 0.134,
    "mae": 0.9,
    "mae_clim": 1.0,
-   "in_range": 0.9,
+   "in_range": 0.91,
    "n": 70
   },
   {
@@ -1151,7 +1151,7 @@
    "period": "Easter Vac",
    "flag": "blue",
    "lead": "1-2 months",
-   "skill": 0.069,
+   "skill": 0.071,
    "mae": 3.3,
    "mae_clim": 4.2,
    "in_range": 0.89,
@@ -1162,7 +1162,7 @@
    "period": "Easter Vac",
    "flag": "blue",
    "lead": "2-3 months",
-   "skill": 0.066,
+   "skill": 0.068,
    "mae": 3.3,
    "mae_clim": 4.2,
    "in_range": 0.91,
@@ -1184,7 +1184,7 @@
    "period": "Easter Vac",
    "flag": "blue",
    "lead": "4+ months",
-   "skill": -0.0,
+   "skill": -0.001,
    "mae": 4.3,
    "mae_clim": 4.2,
    "in_range": 0.88,
@@ -1206,7 +1206,7 @@
    "period": "Easter Vac",
    "flag": "blue",
    "lead": "up to 1 month",
-   "skill": 0.137,
+   "skill": 0.139,
    "mae": 3.0,
    "mae_clim": 4.0,
    "in_range": 0.91,
@@ -1217,9 +1217,9 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "1-2 months",
-   "skill": 0.125,
+   "skill": 0.128,
    "mae": 7.0,
-   "mae_clim": 9.5,
+   "mae_clim": 9.4,
    "in_range": 0.89,
    "n": 66
   },
@@ -1228,9 +1228,9 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": 0.119,
-   "mae": 7.2,
-   "mae_clim": 9.5,
+   "skill": 0.121,
+   "mae": 7.1,
+   "mae_clim": 9.4,
    "in_range": 0.89,
    "n": 66
   },
@@ -1239,9 +1239,9 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "3-4 months",
-   "skill": 0.042,
-   "mae": 8.4,
-   "mae_clim": 9.5,
+   "skill": 0.043,
+   "mae": 8.3,
+   "mae_clim": 9.4,
    "in_range": 0.88,
    "n": 66
   },
@@ -1252,7 +1252,7 @@
    "lead": "4+ months",
    "skill": -0.002,
    "mae": 9.3,
-   "mae_clim": 9.5,
+   "mae_clim": 9.4,
    "in_range": 0.91,
    "n": 165
   },
@@ -1261,7 +1261,7 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "during",
-   "skill": 0.228,
+   "skill": 0.229,
    "mae": 3.6,
    "mae_clim": 4.2,
    "in_range": 0.92,
@@ -1272,7 +1272,7 @@
    "period": "Easter Vac",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.117,
+   "skill": 0.119,
    "mae": 7.3,
    "mae_clim": 9.2,
    "in_range": 0.89,
@@ -1284,7 +1284,7 @@
    "flag": "red",
    "lead": "1-2 months",
    "skill": 0.083,
-   "mae": 4.2,
+   "mae": 4.1,
    "mae_clim": 4.1,
    "in_range": 0.89,
    "n": 66
@@ -1352,7 +1352,7 @@
    "skill": 0.033,
    "mae": 2.2,
    "mae_clim": 2.3,
-   "in_range": 0.83,
+   "in_range": 0.82,
    "n": 66
   },
   {
@@ -1383,9 +1383,9 @@
    "flag": "amber",
    "lead": "4+ months",
    "skill": 0.007,
-   "mae": 2.2,
+   "mae": 2.3,
    "mae_clim": 2.3,
-   "in_range": 0.82,
+   "in_range": 0.88,
    "n": 33
   },
   {
@@ -1393,7 +1393,7 @@
    "period": "Hilary",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.158,
+   "skill": 0.155,
    "mae": 1.0,
    "mae_clim": 1.2,
    "in_range": 0.93,
@@ -1416,7 +1416,7 @@
    "flag": "blue",
    "lead": "1-2 months",
    "skill": 0.007,
-   "mae": 7.0,
+   "mae": 7.1,
    "mae_clim": 7.1,
    "in_range": 0.74,
    "n": 66
@@ -1427,7 +1427,7 @@
    "flag": "blue",
    "lead": "2-3 months",
    "skill": 0.017,
-   "mae": 7.2,
+   "mae": 7.1,
    "mae_clim": 7.1,
    "in_range": 0.74,
    "n": 66
@@ -1438,7 +1438,7 @@
    "flag": "blue",
    "lead": "3-4 months",
    "skill": 0.012,
-   "mae": 7.0,
+   "mae": 7.1,
    "mae_clim": 7.1,
    "in_range": 0.82,
    "n": 66
@@ -1459,10 +1459,10 @@
    "period": "Hilary",
    "flag": "blue",
    "lead": "during",
-   "skill": 0.036,
+   "skill": 0.039,
    "mae": 4.5,
-   "mae_clim": 4.5,
-   "in_range": 0.8,
+   "mae_clim": 4.6,
+   "in_range": 0.82,
    "n": 132
   },
   {
@@ -1482,7 +1482,7 @@
    "flag": "green",
    "lead": "1-2 months",
    "skill": 0.169,
-   "mae": 15.0,
+   "mae": 14.9,
    "mae_clim": 19.0,
    "in_range": 0.85,
    "n": 66
@@ -1495,7 +1495,7 @@
    "skill": 0.165,
    "mae": 14.9,
    "mae_clim": 19.0,
-   "in_range": 0.83,
+   "in_range": 0.82,
    "n": 66
   },
   {
@@ -1504,7 +1504,7 @@
    "flag": "green",
    "lead": "3-4 months",
    "skill": 0.038,
-   "mae": 17.0,
+   "mae": 16.9,
    "mae_clim": 19.0,
    "in_range": 0.85,
    "n": 66
@@ -1525,10 +1525,10 @@
    "period": "Hilary",
    "flag": "green",
    "lead": "during",
-   "skill": 0.336,
+   "skill": 0.335,
    "mae": 6.6,
    "mae_clim": 11.2,
-   "in_range": 0.92,
+   "in_range": 0.89,
    "n": 132
   },
   {
@@ -1537,7 +1537,7 @@
    "flag": "green",
    "lead": "up to 1 month",
    "skill": 0.291,
-   "mae": 12.6,
+   "mae": 12.7,
    "mae_clim": 19.0,
    "in_range": 0.88,
    "n": 66
@@ -1550,7 +1550,7 @@
    "skill": 0.113,
    "mae": 12.7,
    "mae_clim": 14.7,
-   "in_range": 0.86,
+   "in_range": 0.85,
    "n": 66
   },
   {
@@ -1559,9 +1559,9 @@
    "flag": "red",
    "lead": "2-3 months",
    "skill": 0.071,
-   "mae": 13.3,
+   "mae": 13.2,
    "mae_clim": 14.7,
-   "in_range": 0.82,
+   "in_range": 0.83,
    "n": 66
   },
   {
@@ -1581,7 +1581,7 @@
    "flag": "red",
    "lead": "4+ months",
    "skill": 0.004,
-   "mae": 14.7,
+   "mae": 14.6,
    "mae_clim": 14.7,
    "in_range": 0.88,
    "n": 33
@@ -1591,10 +1591,10 @@
    "period": "Hilary",
    "flag": "red",
    "lead": "during",
-   "skill": 0.259,
+   "skill": 0.26,
    "mae": 5.4,
    "mae_clim": 7.6,
-   "in_range": 0.9,
+   "in_range": 0.91,
    "n": 132
   },
   {
@@ -1624,7 +1624,7 @@
    "period": "Michaelmas",
    "flag": "amber",
    "lead": "during",
-   "skill": 0.06,
+   "skill": 0.061,
    "mae": 0.9,
    "mae_clim": 1.0,
    "in_range": 0.88,
@@ -1635,7 +1635,7 @@
    "period": "Michaelmas",
    "flag": "amber",
    "lead": "up to 1 month",
-   "skill": 0.052,
+   "skill": 0.053,
    "mae": 1.5,
    "mae_clim": 1.7,
    "in_range": 0.87,
@@ -1646,8 +1646,8 @@
    "period": "Michaelmas",
    "flag": "blue",
    "lead": "1-2 months",
-   "skill": 0.032,
-   "mae": 5.8,
+   "skill": 0.03,
+   "mae": 5.9,
    "mae_clim": 6.3,
    "in_range": 0.78,
    "n": 23
@@ -1657,7 +1657,7 @@
    "period": "Michaelmas",
    "flag": "blue",
    "lead": "during",
-   "skill": 0.087,
+   "skill": 0.089,
    "mae": 2.6,
    "mae_clim": 2.9,
    "in_range": 0.87,
@@ -1668,7 +1668,7 @@
    "period": "Michaelmas",
    "flag": "blue",
    "lead": "up to 1 month",
-   "skill": 0.065,
+   "skill": 0.066,
    "mae": 4.7,
    "mae_clim": 5.2,
    "in_range": 0.86,
@@ -1681,7 +1681,7 @@
    "lead": "1-2 months",
    "skill": 0.034,
    "mae": 14.4,
-   "mae_clim": 14.2,
+   "mae_clim": 14.3,
    "in_range": 0.83,
    "n": 23
   },
@@ -1690,7 +1690,7 @@
    "period": "Michaelmas",
    "flag": "green",
    "lead": "during",
-   "skill": 0.295,
+   "skill": 0.296,
    "mae": 5.3,
    "mae_clim": 7.9,
    "in_range": 0.88,
@@ -1701,10 +1701,10 @@
    "period": "Michaelmas",
    "flag": "green",
    "lead": "up to 1 month",
-   "skill": 0.096,
-   "mae": 11.8,
+   "skill": 0.097,
+   "mae": 11.9,
    "mae_clim": 13.0,
-   "in_range": 0.89,
+   "in_range": 0.9,
    "n": 71
   },
   {
@@ -1745,7 +1745,7 @@
    "period": "Trinity",
    "flag": "amber",
    "lead": "1-2 months",
-   "skill": -0.028,
+   "skill": -0.031,
    "mae": 0.4,
    "mae_clim": 0.4,
    "in_range": 0.93,
@@ -1756,7 +1756,7 @@
    "period": "Trinity",
    "flag": "amber",
    "lead": "2-3 months",
-   "skill": -0.072,
+   "skill": -0.069,
    "mae": 0.4,
    "mae_clim": 0.4,
    "in_range": 0.88,
@@ -1767,7 +1767,7 @@
    "period": "Trinity",
    "flag": "amber",
    "lead": "3-4 months",
-   "skill": 0.003,
+   "skill": 0.004,
    "mae": 0.4,
    "mae_clim": 0.4,
    "in_range": 0.89,
@@ -1822,7 +1822,7 @@
    "period": "Trinity",
    "flag": "blue",
    "lead": "2-3 months",
-   "skill": 0.006,
+   "skill": 0.005,
    "mae": 3.8,
    "mae_clim": 3.6,
    "in_range": 0.85,
@@ -1833,7 +1833,7 @@
    "period": "Trinity",
    "flag": "blue",
    "lead": "3-4 months",
-   "skill": 0.009,
+   "skill": 0.008,
    "mae": 3.6,
    "mae_clim": 3.6,
    "in_range": 0.88,
@@ -1847,7 +1847,7 @@
    "skill": -0.007,
    "mae": 3.5,
    "mae_clim": 3.5,
-   "in_range": 0.91,
+   "in_range": 0.9,
    "n": 249
   },
   {
@@ -1858,7 +1858,7 @@
    "skill": 0.18,
    "mae": 0.9,
    "mae_clim": 1.1,
-   "in_range": 0.91,
+   "in_range": 0.92,
    "n": 136
   },
   {
@@ -1888,10 +1888,10 @@
    "period": "Trinity",
    "flag": "green",
    "lead": "2-3 months",
-   "skill": -0.025,
+   "skill": -0.026,
    "mae": 5.3,
    "mae_clim": 5.1,
-   "in_range": 0.89,
+   "in_range": 0.88,
    "n": 66
   },
   {
@@ -1924,7 +1924,7 @@
    "skill": 0.124,
    "mae": 1.3,
    "mae_clim": 1.5,
-   "in_range": 0.92,
+   "in_range": 0.93,
    "n": 136
   },
   {
@@ -1943,7 +1943,7 @@
    "period": "Trinity",
    "flag": "red",
    "lead": "1-2 months",
-   "skill": -0.037,
+   "skill": -0.038,
    "mae": 1.0,
    "mae_clim": 1.0,
    "in_range": 0.92,
@@ -1965,7 +1965,7 @@
    "period": "Trinity",
    "flag": "red",
    "lead": "3-4 months",
-   "skill": -0.027,
+   "skill": -0.026,
    "mae": 1.1,
    "mae_clim": 1.1,
    "in_range": 0.89,
@@ -1999,7 +1999,7 @@
    "flag": "red",
    "lead": "up to 1 month",
    "skill": -0.006,
-   "mae": 1.2,
+   "mae": 1.1,
    "mae_clim": 1.1,
    "in_range": 0.89,
    "n": 66
@@ -2009,22 +2009,22 @@
   "godstow": {
    "Christmas Vac": {
     "amber": {
-     "skill": 0.114,
-     "mae": 3.2,
+     "skill": 0.117,
+     "mae": 3.3,
      "mae_clim": 3.6,
      "in_range": 0.91,
      "n": 33
     },
     "green": {
-     "skill": 0.345,
+     "skill": 0.346,
      "mae": 6.4,
      "mae_clim": 10.0,
      "in_range": 0.91,
      "n": 33
     },
     "red": {
-     "skill": 0.263,
-     "mae": 6.0,
+     "skill": 0.262,
+     "mae": 5.9,
      "mae_clim": 8.1,
      "in_range": 0.91,
      "n": 33
@@ -2040,9 +2040,9 @@
     },
     "green": {
      "skill": 0.083,
-     "mae": 6.5,
+     "mae": 6.4,
      "mae_clim": 6.4,
-     "in_range": 0.88,
+     "in_range": 0.91,
      "n": 33
     },
     "red": {
@@ -2055,21 +2055,21 @@
    },
    "Hilary": {
     "amber": {
-     "skill": 0.09,
-     "mae": 5.4,
+     "skill": 0.093,
+     "mae": 5.3,
      "mae_clim": 5.5,
-     "in_range": 0.82,
+     "in_range": 0.79,
      "n": 33
     },
     "green": {
-     "skill": 0.281,
-     "mae": 12.9,
-     "mae_clim": 17.6,
+     "skill": 0.284,
+     "mae": 12.8,
+     "mae_clim": 17.7,
      "in_range": 0.85,
      "n": 33
     },
     "red": {
-     "skill": 0.171,
+     "skill": 0.172,
      "mae": 11.6,
      "mae_clim": 14.8,
      "in_range": 0.85,
@@ -2078,21 +2078,21 @@
    },
    "Michaelmas": {
     "amber": {
-     "skill": 0.155,
+     "skill": 0.153,
      "mae": 3.6,
      "mae_clim": 4.8,
      "in_range": 0.88,
      "n": 33
     },
     "green": {
-     "skill": 0.2,
+     "skill": 0.199,
      "mae": 8.4,
      "mae_clim": 10.7,
      "in_range": 0.91,
      "n": 33
     },
     "red": {
-     "skill": 0.202,
+     "skill": 0.203,
      "mae": 5.3,
      "mae_clim": 5.9,
      "in_range": 0.91,
@@ -2126,52 +2126,52 @@
   "isis": {
    "Christmas Vac": {
     "amber": {
-     "skill": 0.153,
+     "skill": 0.151,
      "mae": 1.5,
      "mae_clim": 2.0,
      "in_range": 0.88,
      "n": 33
     },
     "blue": {
-     "skill": -0.012,
+     "skill": -0.009,
      "mae": 4.0,
      "mae_clim": 4.1,
      "in_range": 0.88,
      "n": 33
     },
     "green": {
-     "skill": 0.375,
+     "skill": 0.376,
      "mae": 6.3,
      "mae_clim": 10.0,
      "in_range": 0.91,
      "n": 33
     },
     "red": {
-     "skill": 0.282,
+     "skill": 0.283,
      "mae": 6.0,
      "mae_clim": 8.5,
-     "in_range": 0.88,
+     "in_range": 0.91,
      "n": 33
     }
    },
    "Easter Vac": {
     "amber": {
-     "skill": 0.182,
+     "skill": 0.184,
      "mae": 0.9,
      "mae_clim": 1.0,
      "in_range": 0.91,
      "n": 33
     },
     "blue": {
-     "skill": 0.137,
-     "mae": 3.2,
-     "mae_clim": 3.9,
+     "skill": 0.138,
+     "mae": 3.1,
+     "mae_clim": 3.8,
      "in_range": 0.88,
      "n": 33
     },
     "green": {
-     "skill": 0.119,
-     "mae": 7.6,
+     "skill": 0.12,
+     "mae": 7.7,
      "mae_clim": 9.1,
      "in_range": 0.88,
      "n": 33
@@ -2186,21 +2186,21 @@
    },
    "Hilary": {
     "amber": {
-     "skill": 0.107,
+     "skill": 0.106,
      "mae": 2.1,
      "mae_clim": 2.2,
      "in_range": 0.88,
      "n": 33
     },
     "blue": {
-     "skill": -0.017,
+     "skill": -0.016,
      "mae": 7.2,
      "mae_clim": 7.1,
      "in_range": 0.73,
      "n": 33
     },
     "green": {
-     "skill": 0.3,
+     "skill": 0.301,
      "mae": 12.9,
      "mae_clim": 19.0,
      "in_range": 0.85,
@@ -2208,31 +2208,31 @@
     },
     "red": {
      "skill": 0.186,
-     "mae": 11.6,
+     "mae": 11.5,
      "mae_clim": 14.6,
-     "in_range": 0.76,
+     "in_range": 0.79,
      "n": 33
     }
    },
    "Michaelmas": {
     "amber": {
-     "skill": 0.102,
-     "mae": 1.5,
+     "skill": 0.101,
+     "mae": 1.4,
      "mae_clim": 1.8,
      "in_range": 0.85,
      "n": 33
     },
     "blue": {
-     "skill": 0.08,
-     "mae": 4.4,
+     "skill": 0.081,
+     "mae": 4.5,
      "mae_clim": 5.4,
      "in_range": 0.85,
      "n": 33
     },
     "green": {
-     "skill": 0.192,
+     "skill": 0.193,
      "mae": 10.8,
-     "mae_clim": 13.5,
+     "mae_clim": 13.6,
      "in_range": 0.88,
      "n": 33
     },
@@ -2261,14 +2261,14 @@
     },
     "green": {
      "skill": 0.338,
-     "mae": 3.2,
+     "mae": 3.3,
      "mae_clim": 5.0,
      "in_range": 0.97,
      "n": 33
     },
     "red": {
      "skill": 0.183,
-     "mae": 1.0,
+     "mae": 0.9,
      "mae_clim": 1.1,
      "in_range": 0.94,
      "n": 33
@@ -2302,7 +2302,7 @@
    "n": 18
   },
   "up to 1 month": {
-   "skill": 0.202,
+   "skill": 0.2,
    "n": 55
   }
  },
@@ -2330,7 +2330,7 @@
   },
   {
    "year": 1997,
-   "flow": 19.8,
+   "flow": 19.7,
    "outcome": "raced"
   },
   {
@@ -2360,7 +2360,7 @@
   },
   {
    "year": 2003,
-   "flow": 34.2,
+   "flow": 34.1,
    "outcome": "raced"
   },
   {
