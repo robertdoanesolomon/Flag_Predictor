@@ -1,0 +1,67 @@
+
+=== hybrid_rh isis ===
+  extra inputs at training starts: 75%-87% present
+epoch  1 (12s) train_mae=0.0941 val_mae=0.0641 [1-24h 0.0282 25-72h 0.0441 73-240h 0.0750]  k_quick=7.43 k_medium=17.4 k_slow=576 k_channel=10 beta=2.13 smax=101 et_base=0.0106 et_summer=0.0898 split_quick=0.216 split_medium=0.521 split_slow=0.263
+epoch  2 (12s) train_mae=0.0464 val_mae=0.0556 [1-24h 0.0237 25-72h 0.0408 73-240h 0.0644]  k_quick=7.73 k_medium=17.4 k_slow=480 k_channel=11.7 beta=2.15 smax=93 et_base=0.0108 et_summer=0.0952 split_quick=0.198 split_medium=0.558 split_slow=0.244
+epoch  3 (12s) train_mae=0.0401 val_mae=0.0555 [1-24h 0.0194 25-72h 0.0396 73-240h 0.0652]  k_quick=7.99 k_medium=17.7 k_slow=461 k_channel=13.8 beta=2.14 smax=88.1 et_base=0.0109 et_summer=0.0984 split_quick=0.185 split_medium=0.589 split_slow=0.226
+epoch  4 (12s) train_mae=0.0368 val_mae=0.0569 [1-24h 0.0204 25-72h 0.0394 73-240h 0.0671]  k_quick=8.26 k_medium=17.9 k_slow=462 k_channel=15.8 beta=2.13 smax=81.7 et_base=0.0109 et_summer=0.103 split_quick=0.177 split_medium=0.606 split_slow=0.217
+epoch  5 (12s) train_mae=0.0339 val_mae=0.0580 [1-24h 0.0204 25-72h 0.0405 73-240h 0.0683]  k_quick=8.49 k_medium=18.1 k_slow=479 k_channel=17.9 beta=2.12 smax=77.3 et_base=0.0108 et_summer=0.105 split_quick=0.177 split_medium=0.606 split_slow=0.217
+epoch  6 (12s) train_mae=0.0320 val_mae=0.0571 [1-24h 0.0200 25-72h 0.0390 73-240h 0.0675]  k_quick=8.73 k_medium=18.2 k_slow=495 k_channel=20.3 beta=2.11 smax=73.9 et_base=0.011 et_summer=0.109 split_quick=0.176 split_medium=0.608 split_slow=0.216
+epoch  7 (12s) train_mae=0.0307 val_mae=0.0565 [1-24h 0.0194 25-72h 0.0386 73-240h 0.0669]  k_quick=8.83 k_medium=18.2 k_slow=503 k_channel=21.5 beta=2.1 smax=72.6 et_base=0.0111 et_summer=0.11 split_quick=0.177 split_medium=0.606 split_slow=0.217
+epoch  8 (12s) train_mae=0.0297 val_mae=0.0573 [1-24h 0.0188 25-72h 0.0386 73-240h 0.0681]  k_quick=8.96 k_medium=18.3 k_slow=518 k_channel=22.8 beta=2.1 smax=71.8 et_base=0.0111 et_summer=0.112 split_quick=0.179 split_medium=0.603 split_slow=0.218
+early stop; best epoch 3 val_mae=0.0555
+saved hybrid_rh_isis: best val MAE 0.0555 (epoch 3), 2 min
+
+=== hybrid_rh_s1 isis ===
+  extra inputs at training starts: 75%-87% present
+epoch  1 (9s) train_mae=0.1059 val_mae=0.0659 [1-24h 0.0324 25-72h 0.0452 73-240h 0.0765]  k_quick=7.57 k_medium=17.9 k_slow=612 k_channel=10.3 beta=2.12 smax=99.6 et_base=0.0104 et_summer=0.0895 split_quick=0.207 split_medium=0.536 split_slow=0.256
+epoch  2 (9s) train_mae=0.0478 val_mae=0.0627 [1-24h 0.0231 25-72h 0.0436 73-240h 0.0738]  k_quick=7.96 k_medium=18.1 k_slow=504 k_channel=12.5 beta=2.13 smax=93.1 et_base=0.0104 et_summer=0.0954 split_quick=0.195 split_medium=0.568 split_slow=0.237
+epoch  3 (9s) train_mae=0.0415 val_mae=0.0541 [1-24h 0.0208 25-72h 0.0385 73-240h 0.0633]  k_quick=8.29 k_medium=18.4 k_slow=465 k_channel=15.1 beta=2.14 smax=86.2 et_base=0.0107 et_summer=0.0984 split_quick=0.19 split_medium=0.581 split_slow=0.229
+epoch  4 (9s) train_mae=0.0379 val_mae=0.0524 [1-24h 0.0208 25-72h 0.0386 73-240h 0.0609]  k_quick=8.6 k_medium=18.5 k_slow=464 k_channel=17.8 beta=2.14 smax=82.9 et_base=0.0112 et_summer=0.101 split_quick=0.192 split_medium=0.576 split_slow=0.232
+epoch  5 (9s) train_mae=0.0351 val_mae=0.0527 [1-24h 0.0204 25-72h 0.0400 73-240h 0.0609]  k_quick=8.9 k_medium=18.6 k_slow=469 k_channel=20.7 beta=2.13 smax=80.2 et_base=0.0114 et_summer=0.102 split_quick=0.196 split_medium=0.572 split_slow=0.233
+epoch  6 (9s) train_mae=0.0328 val_mae=0.0526 [1-24h 0.0201 25-72h 0.0398 73-240h 0.0609]  k_quick=9.23 k_medium=18.8 k_slow=483 k_channel=23.6 beta=2.14 smax=78.5 et_base=0.0115 et_summer=0.103 split_quick=0.2 split_medium=0.562 split_slow=0.238
+epoch  7 (9s) train_mae=0.0317 val_mae=0.0545 [1-24h 0.0201 25-72h 0.0394 73-240h 0.0638]  k_quick=9.56 k_medium=19 k_slow=494 k_channel=26.5 beta=2.14 smax=76.3 et_base=0.0114 et_summer=0.104 split_quick=0.205 split_medium=0.556 split_slow=0.24
+epoch  8 (9s) train_mae=0.0298 val_mae=0.0558 [1-24h 0.0204 25-72h 0.0406 73-240h 0.0652]  k_quick=9.73 k_medium=19 k_slow=505 k_channel=27.8 beta=2.13 smax=75.8 et_base=0.0114 et_summer=0.106 split_quick=0.208 split_medium=0.553 split_slow=0.24
+epoch  9 (9s) train_mae=0.0291 val_mae=0.0564 [1-24h 0.0195 25-72h 0.0408 73-240h 0.0662]  k_quick=9.92 k_medium=19.1 k_slow=516 k_channel=29.2 beta=2.13 smax=76.2 et_base=0.0114 et_summer=0.106 split_quick=0.21 split_medium=0.547 split_slow=0.243
+early stop; best epoch 4 val_mae=0.0524
+saved hybrid_rh_s1_isis: best val MAE 0.0524 (epoch 4), 1 min
+
+=== hybrid_rh_s2 isis ===
+  extra inputs at training starts: 75%-87% present
+epoch  1 (9s) train_mae=0.0969 val_mae=0.0662 [1-24h 0.0260 25-72h 0.0447 73-240h 0.0780]  k_quick=7.62 k_medium=17.5 k_slow=600 k_channel=10.1 beta=2.1 smax=95.4 et_base=0.0102 et_summer=0.0891 split_quick=0.209 split_medium=0.532 split_slow=0.259
+epoch  2 (9s) train_mae=0.0467 val_mae=0.0557 [1-24h 0.0237 25-72h 0.0396 73-240h 0.0648]  k_quick=7.99 k_medium=17.5 k_slow=492 k_channel=11.8 beta=2.13 smax=87.1 et_base=0.0103 et_summer=0.0959 split_quick=0.197 split_medium=0.559 split_slow=0.245
+epoch  3 (9s) train_mae=0.0400 val_mae=0.0573 [1-24h 0.0230 25-72h 0.0410 73-240h 0.0668]  k_quick=8.38 k_medium=17.7 k_slow=477 k_channel=14 beta=2.14 smax=83.4 et_base=0.0108 et_summer=0.0988 split_quick=0.185 split_medium=0.58 split_slow=0.235
+epoch  4 (9s) train_mae=0.0362 val_mae=0.0579 [1-24h 0.0210 25-72h 0.0417 73-240h 0.0678]  k_quick=8.69 k_medium=17.8 k_slow=484 k_channel=16.3 beta=2.14 smax=80.4 et_base=0.0111 et_summer=0.101 split_quick=0.18 split_medium=0.587 split_slow=0.233
+epoch  5 (9s) train_mae=0.0336 val_mae=0.0583 [1-24h 0.0199 25-72h 0.0423 73-240h 0.0684]  k_quick=8.97 k_medium=18 k_slow=496 k_channel=18.5 beta=2.14 smax=77.8 et_base=0.0113 et_summer=0.103 split_quick=0.18 split_medium=0.584 split_slow=0.235
+epoch  6 (9s) train_mae=0.0316 val_mae=0.0605 [1-24h 0.0220 25-72h 0.0441 73-240h 0.0707]  k_quick=9.09 k_medium=18 k_slow=501 k_channel=19.6 beta=2.14 smax=76.2 et_base=0.0113 et_summer=0.104 split_quick=0.18 split_medium=0.585 split_slow=0.235
+epoch  7 (9s) train_mae=0.0304 val_mae=0.0608 [1-24h 0.0216 25-72h 0.0431 73-240h 0.0715]  k_quick=9.24 k_medium=18.1 k_slow=513 k_channel=20.8 beta=2.14 smax=74.8 et_base=0.0112 et_summer=0.106 split_quick=0.18 split_medium=0.584 split_slow=0.236
+early stop; best epoch 2 val_mae=0.0557
+saved hybrid_rh_s2_isis: best val MAE 0.0557 (epoch 2), 1 min
+
+=== hybrid_rh_s3 isis ===
+  extra inputs at training starts: 75%-87% present
+epoch  1 (15s) train_mae=0.0983 val_mae=0.0665 [1-24h 0.0276 25-72h 0.0461 73-240h 0.0779]  k_quick=7.49 k_medium=17.8 k_slow=602 k_channel=10.1 beta=2.12 smax=96 et_base=0.0101 et_summer=0.0921 split_quick=0.209 split_medium=0.528 split_slow=0.263
+epoch  2 (15s) train_mae=0.0472 val_mae=0.0607 [1-24h 0.0249 25-72h 0.0421 73-240h 0.0711]  k_quick=7.83 k_medium=17.8 k_slow=483 k_channel=11.5 beta=2.15 smax=86.8 et_base=0.0104 et_summer=0.0995 split_quick=0.194 split_medium=0.56 split_slow=0.245
+epoch  3 (15s) train_mae=0.0410 val_mae=0.0574 [1-24h 0.0205 25-72h 0.0394 73-240h 0.0678]  k_quick=8.12 k_medium=17.9 k_slow=454 k_channel=13.5 beta=2.15 smax=83.2 et_base=0.0108 et_summer=0.102 split_quick=0.183 split_medium=0.583 split_slow=0.234
+epoch  4 (14s) train_mae=0.0363 val_mae=0.0591 [1-24h 0.0192 25-72h 0.0398 73-240h 0.0702]  k_quick=8.39 k_medium=18.1 k_slow=471 k_channel=15.7 beta=2.14 smax=80.3 et_base=0.0111 et_summer=0.105 split_quick=0.176 split_medium=0.595 split_slow=0.23
+epoch  5 (15s) train_mae=0.0336 val_mae=0.0578 [1-24h 0.0217 25-72h 0.0425 73-240h 0.0674]  k_quick=8.62 k_medium=18.1 k_slow=489 k_channel=17.9 beta=2.14 smax=78.4 et_base=0.0112 et_summer=0.107 split_quick=0.174 split_medium=0.597 split_slow=0.229
+epoch  6 (15s) train_mae=0.0319 val_mae=0.0623 [1-24h 0.0201 25-72h 0.0432 73-240h 0.0738]  k_quick=8.86 k_medium=18.2 k_slow=505 k_channel=20.1 beta=2.11 smax=75.9 et_base=0.011 et_summer=0.109 split_quick=0.175 split_medium=0.599 split_slow=0.226
+epoch  7 (15s) train_mae=0.0301 val_mae=0.0588 [1-24h 0.0201 25-72h 0.0400 73-240h 0.0697]  k_quick=8.96 k_medium=18.4 k_slow=515 k_channel=21.4 beta=2.1 smax=75.2 et_base=0.0111 et_summer=0.11 split_quick=0.176 split_medium=0.595 split_slow=0.229
+epoch  8 (15s) train_mae=0.0294 val_mae=0.0620 [1-24h 0.0195 25-72h 0.0414 73-240h 0.0739]  k_quick=9.09 k_medium=18.5 k_slow=526 k_channel=22.6 beta=2.1 smax=74 et_base=0.011 et_summer=0.112 split_quick=0.177 split_medium=0.594 split_slow=0.229
+early stop; best epoch 3 val_mae=0.0574
+saved hybrid_rh_s3_isis: best val MAE 0.0574 (epoch 3), 2 min
+
+=== hybrid_rh_s4 isis ===
+  extra inputs at training starts: 75%-87% present
+epoch  1 (9s) train_mae=0.1067 val_mae=0.0639 [1-24h 0.0304 25-72h 0.0473 73-240h 0.0734]  k_quick=7.61 k_medium=17.7 k_slow=596 k_channel=10.3 beta=2.11 smax=101 et_base=0.0104 et_summer=0.0894 split_quick=0.212 split_medium=0.528 split_slow=0.26
+epoch  2 (9s) train_mae=0.0468 val_mae=0.0561 [1-24h 0.0224 25-72h 0.0398 73-240h 0.0656]  k_quick=8.07 k_medium=17.7 k_slow=503 k_channel=12.5 beta=2.13 smax=91.8 et_base=0.0109 et_summer=0.0968 split_quick=0.197 split_medium=0.559 split_slow=0.244
+epoch  3 (9s) train_mae=0.0400 val_mae=0.0570 [1-24h 0.0224 25-72h 0.0414 73-240h 0.0664]  k_quick=8.36 k_medium=17.8 k_slow=477 k_channel=15 beta=2.14 smax=86.2 et_base=0.0113 et_summer=0.1 split_quick=0.189 split_medium=0.58 split_slow=0.232
+epoch  4 (9s) train_mae=0.0366 val_mae=0.0603 [1-24h 0.0207 25-72h 0.0431 73-240h 0.0709]  k_quick=8.61 k_medium=18.1 k_slow=494 k_channel=17.6 beta=2.14 smax=83.4 et_base=0.012 et_summer=0.102 split_quick=0.188 split_medium=0.579 split_slow=0.233
+epoch  5 (9s) train_mae=0.0341 val_mae=0.0545 [1-24h 0.0206 25-72h 0.0401 73-240h 0.0634]  k_quick=8.84 k_medium=18.3 k_slow=518 k_channel=20.4 beta=2.15 smax=81.3 et_base=0.0126 et_summer=0.104 split_quick=0.19 split_medium=0.576 split_slow=0.234
+epoch  6 (9s) train_mae=0.0326 val_mae=0.0563 [1-24h 0.0202 25-72h 0.0418 73-240h 0.0656]  k_quick=9.06 k_medium=18.5 k_slow=538 k_channel=23.1 beta=2.14 smax=78.9 et_base=0.0132 et_summer=0.107 split_quick=0.193 split_medium=0.571 split_slow=0.237
+epoch  7 (9s) train_mae=0.0308 val_mae=0.0572 [1-24h 0.0195 25-72h 0.0407 73-240h 0.0673]  k_quick=9.26 k_medium=18.6 k_slow=557 k_channel=26 beta=2.13 smax=77.8 et_base=0.0136 et_summer=0.11 split_quick=0.197 split_medium=0.565 split_slow=0.238
+epoch  8 (9s) train_mae=0.0301 val_mae=0.0571 [1-24h 0.0199 25-72h 0.0417 73-240h 0.0669]  k_quick=9.44 k_medium=18.8 k_slow=583 k_channel=28.7 beta=2.13 smax=77.2 et_base=0.014 et_summer=0.115 split_quick=0.201 split_medium=0.564 split_slow=0.235
+epoch  9 (9s) train_mae=0.0289 val_mae=0.0578 [1-24h 0.0201 25-72h 0.0424 73-240h 0.0676]  k_quick=9.52 k_medium=18.9 k_slow=592 k_channel=30 beta=2.12 smax=76.8 et_base=0.0142 et_summer=0.118 split_quick=0.203 split_medium=0.562 split_slow=0.235
+epoch 10 (9s) train_mae=0.0284 val_mae=0.0595 [1-24h 0.0199 25-72h 0.0445 73-240h 0.0695]  k_quick=9.63 k_medium=18.9 k_slow=604 k_channel=31.3 beta=2.11 smax=77.8 et_base=0.0145 et_summer=0.123 split_quick=0.205 split_medium=0.558 split_slow=0.237
+early stop; best epoch 5 val_mae=0.0545
+saved hybrid_rh_s4_isis: best val MAE 0.0545 (epoch 5), 2 min
