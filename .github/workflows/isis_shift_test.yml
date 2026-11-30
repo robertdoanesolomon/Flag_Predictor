@@ -1,0 +1,123 @@
+name: Isis extra inputs vs gauge shift
+# Experiment only (branch isis-shift-test): trains 5 copies of hybrid_rh (9 upstream gauges, no soil) for the
+# Isis, then runs compare_isis_shift.py (main vs hybrid_srh vs hybrid_rh; 2023 / before / after the spring-2025
+# gauge shift; after it with and without the +4.5 cm model input offset). Commits the result and log to this
+# branch only. Never touches main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [isis-shift-test]
+    paths: ['compare_isis_shift.py', '.github/workflows/isis_shift_test.yml']
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Restore full-history EA rain and flow
+        id: full
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/rainfall_training_data
+            data/flow_training_data
+          key: ea-full-history-${{ runner.os }}-v1-2026-11
+      - name: Download full history when missing
+        if: steps.full.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p data/rainfall_training_data data/flow_training_data
+          python src/flag_predictor/data/download_rainfall.py --delay 0.5
+          python src/flag_predictor/data/download_flow.py --delay 0.5
+      - name: Build the Isis training frame
+        run: |
+          python - <<'EOF'
+          import sys; sys.path.insert(0, 'src')
+          from pathlib import Path
+          from flag_predictor.models.physics_data import load_location_data
+          d = load_location_data('isis', Path('.'))
+          print(d.index.min(), d.index.max(), len(d.train_t), 'training starts')
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isis-data
+          path: |
+            data/physics_data_isis.pkl
+            data/full_frame_isis.pkl
+
+  train:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: isis-data
+          path: data
+      - name: Train hybrid_rh, seed ${{ matrix.seed }}
+        run: python train_extra_models.py --name hybrid_rh --inputs rise_han --locations isis --seeds ${{ matrix.seed }} 2>&1 | tee train_${{ matrix.seed }}.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rh-${{ matrix.seed }}
+          path: |
+            models/redesign_hybrid_rh*_isis.*
+            train_${{ matrix.seed }}.log
+
+  compare:
+    needs: train
+    if: always() && needs.data.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: isis-data
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rh-*
+          merge-multiple: true
+          path: rh
+      - name: Place trained copies
+        run: |
+          mkdir -p figures/eval
+          cp rh/models/redesign_hybrid_rh* models/ 2>/dev/null || cp rh/redesign_hybrid_rh* models/ 2>/dev/null || true
+          ls models | grep hybrid_rh || echo "no hybrid_rh copies"
+          cat rh/train_*.log > figures/eval/isis_shift_training.log 2>/dev/null || true
+      - name: Compare
+        run: python compare_isis_shift.py 2>&1 | tee figures/eval/isis_shift_comparison.log
+      - name: Commit results to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f figures/eval/isis_shift_comparison.json figures/eval/isis_shift_comparison.log figures/eval/isis_shift_training.log || true
+          git commit -m "Isis shift test: results [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin isis-shift-test && git push origin HEAD:isis-shift-test && exit 0; sleep 10; done
+          exit 1
