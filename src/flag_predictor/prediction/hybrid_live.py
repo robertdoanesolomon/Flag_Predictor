@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import traceback
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -47,7 +48,8 @@ SIMFEAT_MODELS: dict = {}
 VARIANTS: dict = {
     'hybrid_sr': {'names': ['hybrid_sr'] + [f'hybrid_sr_s{i}' for i in range(1, 5)]},
     'hybrid_su': {'names': ['hybrid_su'] + [f'hybrid_su_s{i}' for i in range(1, 5)]},
-    # + Hannington Bridge. Not the Isis by default: no better there than the deployed model (Oct 2026).
+    # + Hannington Bridge. On the main page for all three stretches since 30 Nov 2026 (MAIN_MODEL); as a
+    # preview trial it is limited to Godstow and Wallingford, so /preview's Isis shows the main page's.
     'hybrid_srh': {'names': ['hybrid_srh'] + [f'hybrid_srh_s{i}' for i in range(1, 5)],
                    'locations': ['godstow', 'wallingford']},
     # The deployed model with the differential raised by config.MODEL_INPUT_OFFSET inside the model only.
@@ -56,6 +58,11 @@ VARIANTS: dict = {
     # Needs every stretch's live frame, so generate_all_location_figures runs it after the main forecasts.
     'hybrid_shared': {'names': ['hybrid_shared'] + [f'hybrid_shared_s{i}' for i in range(1, 5)], 'joint': True},
 }
+# The model on the main page, per stretch: a VARIANTS key, or missing for the deployed hybrid (MODEL_TAG).
+# hybrid_srh (measured soil moisture + 9 upstream gauges) on all three from 30 Nov 2026: EXPERIMENTS.md
+# "hybrid_srh on the main page". Main runs keep the main-page input offset (Isis +4.5 cm), and fall back
+# to the deployed hybrid, with a note, if the model or its extra inputs fail.
+MAIN_MODEL: dict = {'isis': 'hybrid_srh', 'godstow': 'hybrid_srh', 'wallingford': 'hybrid_srh'}
 
 
 def pick_variant(variant: Optional[str], location: str, models_dir: Optional[Path] = None) -> Optional[str]:
@@ -648,14 +655,35 @@ def forecast_with_uncertainty(
     with_previous: bool = True,
     start_sd: float = 0.0,
     variant: Optional[str] = None,
+    offset: Optional[float] = None,
+    main_model: bool = True,
 ) -> LiveForecast:
     """Hybrid-ensemble forecast plus the model-error outcome cloud.
+
+    ``variant=None`` is the main page: the stretch's MAIN_MODEL (if any), falling back to the deployed
+    hybrid if that fails; ``main_model=False`` forces the deployed hybrid. ``offset`` overrides the
+    model input offset (default: input_offset(location, variant)).
 
     With ``with_previous``, a location whose new model differs from the plain
     hybrid also gets the plain hybrid's members on the same rain, for the
     website's "previous model" view.
     """
     models_dir = models_dir or (project_root / 'models')
+    main_variant = MAIN_MODEL.get(location) if (variant is None and main_model) else None
+    if main_variant:
+        try:
+            return forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
+                                             with_previous, start_sd, variant=main_variant,
+                                             offset=input_offset(location, None))
+        except Exception as exc:
+            print(f"\n[WARNING] main model {main_variant} failed for {location} "
+                  f"({type(exc).__name__}: {exc}); using {MODEL_TAG}")
+            traceback.print_exc()
+            live = forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
+                                             with_previous, start_sd, main_model=False)
+            fallback = f"{main_variant} unavailable ({type(exc).__name__}); deployed {MODEL_TAG} shown"[:300]
+            live.note = f"{live.note}; {fallback}" if live.note else fallback
+            return live
     frame = live_frame(location, merged_df, project_root)
     if is_joint(variant):
         return _joint_forecast(location, frame, project_root, n_members, models_dir, start_sd, variant)
@@ -668,7 +696,7 @@ def forecast_with_uncertainty(
     extra = None
     note = None
     simfeat = SIMFEAT_MODELS.get(location)
-    off = input_offset(location, variant)
+    off = input_offset(location, variant) if offset is None else float(offset)
     # The hybrid sees the differential raised by ``off`` (encoder and D(t0)); its paths are lowered again.
     mframe = frame
     if off:

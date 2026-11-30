@@ -1494,3 +1494,21 @@ differential plus noise. RPS skill vs a usual year (%):
 Year-resampled 95% intervals of the gain (proportional error): rest of period during +7.5 to +16.3, up to 1 month
 +0.6 to +10.0. Real-forecast errors in the archive (Oct-Nov 2026, 115 issues): 10-day mean bias +0.02 m, sd 0.04 m.
 To redo on real forecasts once a wet winter is archived.
+
+## hybrid_srh on the main page (30 Nov 2026)
+
+`hybrid_live.MAIN_MODEL`: the main page runs `hybrid_srh` (measured soil moisture + 9 upstream gauges) for the
+Isis, Godstow and Wallingford. Main runs keep the main-page input offset (Isis +4.5 cm); if the model or its
+extra inputs fail (e.g. COSMOS down) the stretch falls back to `hybrid_c1_ps` with a note. /preview's Isis shows
+the main page's forecast (the `hybrid_srh` preview trial stays limited to Godstow and Wallingford).
+
+Evidence at the time:
+* Godstow / Wallingford: better in the 5 v 5 backtest overall and with heavy rain ahead (see "Extra inputs");
+  live since 21 Oct, Wallingford 2-3% better, Godstow ~5% worse beyond a day in the dry spell; first rise of
+  winter 2026 at Godstow (26-29 Nov) about +-3 cm against main's ~+7 cm too high; first rises in 2025 much
+  closer (Wallingford 0.70 m forecast for 0.88, main 0.39).
+* Isis (branch `isis-shift-test`, `compare_isis_shift.py`, 5 v 5): the Oct "worse at the Isis" was not the
+  spring-2025 gauge shift. 2023: +4 to +14% MAE (10-day +14% [+4,+26]); Nov 2024 - Mar 2025 level; May 2025 -
+  Jan 2026 with the +4.5 cm offset -2 to -11%; rises since May 2025 (few events) 19-40% better at 1-7 days.
+  Promoted on Rob's call; never run live before, so watch its 7-10 day forecasts this winter.
+To go back: `MAIN_MODEL = {}`.
