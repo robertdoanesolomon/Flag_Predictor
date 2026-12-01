@@ -1583,7 +1583,9 @@
     const name = FLAG_LABELS[nextKey] || nextKey;
     const wordToday = outlookWord(best.pToday);
     const wordTom = outlookWord(best.pTom);
-    const tomorrow = best.pTom >= 0.5 ? [nextKey] : best.pTom >= 0.2 ? [cur, nextKey] : [cur];
+    // Chips use the same 5% rounding as the percentage shown, so "20%" always shows the second chip.
+    const rTom = Math.round(best.pTom * 20) / 20;
+    const tomorrow = rTom >= 0.5 - 1e-9 ? [nextKey] : rTom >= 0.2 - 1e-9 ? [cur, nextKey] : [cur];
     if (!wordToday && !wordTom) {
       const bits = cands.map((c) => `${c.dir === 'up' ? 'Up' : 'Down'} ${to} ${FLAG_LABELS[c.info.flag] || c.info.flag} by the end of tomorrow: ${outlookPct(c.pTom)}`);
       return { main: kind === 'diff' ? `Likely to stay in ${curName} today and tomorrow` : `Likely to stay ${curName} today and tomorrow`,
