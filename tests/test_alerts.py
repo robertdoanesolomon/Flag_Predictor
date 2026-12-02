@@ -34,7 +34,7 @@ class AlertTests(unittest.TestCase):
         self.assertEqual(msgs, [])
         msgs, st = decide(bundle(down_today=0.8, down_tom=0.9), st, NOW)   # now today too: one more
         self.assertEqual(len(msgs), 1)
-        self.assertIn('likely down to Amber today (80%)', msgs[0]['body'])
+        self.assertIn('Likely down to Amber today (80%)', msgs[0]['body'])
         msgs, st = decide(bundle(down_today=0.85, down_tom=0.9), st, NOW)
         self.assertEqual(msgs, [])
 
