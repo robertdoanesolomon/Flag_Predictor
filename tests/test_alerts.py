@@ -130,6 +130,26 @@ class AlertTests(unittest.TestCase):
         msgs, st = decide(b, st, NOW)
         self.assertEqual([m['body'] for m in msgs], ['⬆️ 🔴 Isis Flag now likely up to Red by the end of tomorrow (70%).'])
 
+    def test_rounded_to_5_percent_like_the_website(self):
+        def up_bundle(up):
+            b = bundle(flag='green')
+            oo = b['locations']['isis']['official_outlook']
+            oo['down'] = None
+            oo['windows']['tomorrow']['up'] = up
+            oo['up'] = {'flag': 'light_blue', 'when': None, 'split': {'light_blue': up}}
+            return b
+        fresh = {'isis': {'flag': 'green', 'sent': []}}
+        msgs, _ = decide(up_bundle(0.588), fresh, NOW)                  # shown as 60%: sent
+        self.assertEqual(len(msgs), 1)
+        self.assertIn('possibly up to Light Blue by the end of tomorrow (60%)', msgs[0]['body'])
+        self.assertEqual(decide(up_bundle(0.574), fresh, NOW)[0], [])   # shown as 55%: not sent
+        self.assertEqual(len(decide(up_bundle(0.575), fresh, NOW)[0]), 1)   # half rounds up, as on the page
+        # recall at "now 10%" would contradict itself: it waits until the page shows 5% or less
+        _, st = decide(bundle(down_tom=0.8), {'isis': {'flag': 'red', 'sent': []}}, NOW)
+        self.assertEqual(decide(bundle(down_tom=0.09), st, NOW)[0], [])
+        msgs, _ = decide(bundle(down_tom=0.07), st, NOW)
+        self.assertIn('(now 5%)', msgs[0]['body'])
+
     def test_black(self):
         bk = {'black_now': False, 'level_m': 0.39, 'windows': {'today': 0.2, 'tomorrow': 0.65},
               'when': {'median_time': '2026-02-12T11:00:00+00:00'}}
