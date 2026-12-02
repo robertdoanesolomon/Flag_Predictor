@@ -119,9 +119,17 @@ _EA_CACHE: Dict[str, dict] = {}
 _EA_CACHE_LOCK = __import__('threading').Lock()
 
 
-def _fetch_many(urls_names, verbose: bool = True):
-    """{name: EA readings JSON or the exception}, fetched 8 at a time (each thread its own session)."""
+# Series that failed every window get one more go after this pause. When the EA answers 503s it is
+# usually patchy: on 2 Dec 2026 Osney downstream failed all three windows for the Isis and then came
+# back for Godstow 30 s later, and the Isis forecast failed for want of it.
+_EA_SECOND_TRY_AFTER_S = 20
+
+
+def _fetch_many(urls_names, verbose: bool = True, second_try_after_s: float = None):
+    """{name: EA readings JSON or the exception}, fetched 8 at a time (each thread its own session).
+    Any that failed are tried once more after a pause (_EA_SECOND_TRY_AFTER_S)."""
     from concurrent.futures import ThreadPoolExecutor
+    import time
 
     def one(pair):
         url, name = pair
@@ -129,8 +137,23 @@ def _fetch_many(urls_names, verbose: bool = True):
             return name, _fetch_ea_readings_json(url, session=_requests_session_with_retries())
         except Exception as exc:
             return name, exc
+    pairs = list(urls_names)
     with ThreadPoolExecutor(max_workers=8) as pool:
-        return dict(pool.map(one, list(urls_names)))
+        out = dict(pool.map(one, pairs))
+    failed = [(u, n) for u, n in pairs if isinstance(out.get(n), Exception)]
+    if failed:
+        wait = _EA_SECOND_TRY_AFTER_S if second_try_after_s is None else second_try_after_s
+        if verbose:
+            print(f"    {len(failed)} EA series failed; trying them again in {wait:.0f} s: "
+                  + ', '.join(n for _, n in failed))
+        time.sleep(wait)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for name, got in pool.map(one, failed):
+                if not isinstance(got, Exception):
+                    out[name] = got
+                    if verbose:
+                        print(f"    ✓ {name}: fetched on the second try")
+    return out
 
 
 def _fetch_ea_readings_json(url: str, session: Optional[requests.Session] = None) -> dict:
@@ -453,6 +476,24 @@ def _load_recent_flow(path: Path = None) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def _top_up_with_saved(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+    """``df`` with the saved series' hours after its last reading appended."""
+    saved = _load_recent_flow()
+    if saved.empty or df.empty:
+        return df
+    end = _naive_utc(pd.DatetimeIndex(df.index)).max()
+    newer = saved.loc[saved.index > end, ['flow_m3s_Farmoor']]
+    if newer.empty:
+        return df
+    if df.index.tz is not None:
+        newer = newer.copy()
+        newer.index = newer.index.tz_localize('UTC').tz_convert(df.index.tz)
+    if verbose:
+        print(f"  ✓ Farmoor flow: live feed down; saved series adds {len(newer)} hours "
+              f"({newer.index.min()} → {newer.index.max()})")
+    return pd.concat([df, newer]).sort_index()
+
+
 def _fetch_qualified_farmoor_flow(verbose: bool, min_days_back: int) -> pd.DataFrame:
     """Farmoor flow from the Hydrology API (qualified, published days late)."""
     try:
@@ -494,6 +535,12 @@ def fetch_flow_data(verbose: bool = True, min_days_back: int = 90) -> pd.DataFra
         if not df.empty and df.index.tz is None:   # the qualified series comes back naive (UTC)
             live.index = live.index.tz_localize(None)
         df = df.combine_first(live) if not df.empty else live
+    if live.empty and not df.empty:
+        # Live feed down but the Hydrology archive answered: the archive is published days late
+        # (17 days on 2 Dec 2026), so top it up with the saved hourly series after its end.
+        # Without this, the saved series was used only when both feeds failed, and Godstow and
+        # Wallingford were held for want of recent flow.
+        df = _top_up_with_saved(df, verbose)
     if df.empty:
         # Not cached, so the next call tries the EA again.
         saved = _load_recent_flow()

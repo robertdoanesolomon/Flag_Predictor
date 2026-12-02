@@ -108,3 +108,42 @@ def test_held_payload_marked_stale(tmp_path, monkeypatch):
     gen.write_forecast_bundle(tmp_path, dict(fresh), ['godstow'])
     out = json.loads((tmp_path / 'forecast_data.json').read_text())['locations']
     assert out['godstow']['held']['since'] == '2026-11-16T10:20:00Z'
+
+
+def test_live_feed_down_archive_topped_up_with_saved(tmp_path, monkeypatch):
+    """2 Dec 2026: live feed 503, Hydrology archive 17 days behind; the saved series fills the rest."""
+    path = tmp_path / 'farmoor_flow_recent.csv'
+    monkeypatch.setattr(api, 'RECENT_FLOW_FILE', path)
+    api._FLOW_CACHE.clear()
+    saved_idx = pd.date_range('2026-11-10 00:00', '2026-12-02 14:00', freq='1h')
+    pd.DataFrame({'flow_m3s_Farmoor': 12.0}, index=saved_idx.rename('time')).to_csv(path)
+    before = path.read_text()
+    arch_idx = pd.date_range('2026-11-01 00:00', '2026-11-15 09:30', freq='15min')   # naive, as the archive gives
+    archive = pd.DataFrame({'flow_m3s_Farmoor': 5.0}, index=arch_idx)
+    monkeypatch.setattr(api, '_fetch_qualified_farmoor_flow', lambda verbose, days: archive.copy())
+    monkeypatch.setattr(api, '_fetch_live_farmoor_flow', lambda verbose=True, days=28: pd.DataFrame())
+    out = api.fetch_flow_data(verbose=False)
+    assert out.index[-1] == pd.Timestamp('2026-12-02 14:00')
+    assert out.index.is_monotonic_increasing and not out.index.has_duplicates
+    assert (out.loc[:'2026-11-15 09:30', 'flow_m3s_Farmoor'] == 5.0).all()     # archive kept where it has data
+    assert (out.loc['2026-11-15 10:00':, 'flow_m3s_Farmoor'] == 12.0).all()
+    assert path.read_text() == before                                          # nothing newer: file untouched
+
+
+def test_failed_ea_series_tried_again(monkeypatch):
+    calls = {}
+
+    def fake(url, session=None):
+        calls[url] = calls.get(url, 0) + 1
+        if url == 'od' and calls[url] == 1:
+            raise RuntimeError('503')
+        return {'items': [url]}
+    monkeypatch.setattr(api, '_fetch_ea_readings_json', fake)
+    out = api._fetch_many([('od', 'osney_downstream'), ('iu', 'iffley_upstream')], verbose=False,
+                          second_try_after_s=0)
+    assert out == {'osney_downstream': {'items': ['od']}, 'iffley_upstream': {'items': ['iu']}}
+    assert calls == {'od': 2, 'iu': 1}
+    calls.clear()
+    monkeypatch.setattr(api, '_fetch_ea_readings_json', lambda url, session=None: (_ for _ in ()).throw(RuntimeError('503')))
+    out = api._fetch_many([('od', 'osney_downstream')], verbose=False, second_try_after_s=0)
+    assert isinstance(out['osney_downstream'], RuntimeError)                  # still failing: reported as before
