@@ -119,8 +119,8 @@ export async function checkFlags(env, fetchStatus = (r) => fetch(`https://ourcs.
   const subs = await subscriptions(env);
   for (const { river, flag, prev } of changes) {
     const payload = {
-      title: 'Flag Predictor',
-      body: `${changeMark(prev.key, flag.key)}${NAMES[river]} Flag now ${flag.label}.`,
+      title: `${NAMES[river]} Flag`,            // the phone already shows "Flag Predictor" as the app
+      body: `${changeMark(prev.key, flag.key)}Now ${flag.label}.`,
       url: SITE_URL,
       // one tag per change, shown without a second buzz if it ever arrives twice
       tag: `flag-change-${river}-${flag.setAt || flag.key}`,

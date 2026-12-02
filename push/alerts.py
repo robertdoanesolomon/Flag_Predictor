@@ -7,9 +7,9 @@ Per stretch (Isis, Godstow), from the main page's bundle (docs/forecast_data.jso
 * the official flag is likely to change: chance >= LIKELY (up) / LIKELY_DOWN[river] (down) today, or by the end of tomorrow
                                                                -> "Flag likely down to Amber by tomorrow (70%) ..."
 * escalation: after an "up" alert, a higher flag becomes >= LIKELY (going up can skip a flag)
-                                                               -> "Isis Flag now likely up to Red by tomorrow (70%)"
+                                                               -> "Isis Flag" / "Now likely up to Red by tomorrow (70%)"
 * recall: after a "likely" alert, the chance of that change by the end of its window falls below RECALL
-                                                               -> "Isis Flag: Amber no longer expected by the end of tomorrow (now under 5%)."
+                                                               -> "Isis Flag" / "Amber no longer expected by the end of tomorrow (now under 5%)."
 * Isis only: Black likely by the end of tomorrow (>= LIKELY), or, when Black, likely back to Red.
 
 Every chance is rounded to the nearest 5% before it is compared (_r5), as on the website, so an
@@ -120,11 +120,17 @@ ARROW = {'up': '⬆️', 'down': '⬇️'}
 
 def _msg(river: str, body: str, flag: Optional[str] = None, direction: Optional[str] = None) -> dict:
     """An alert; an arrow for the direction and the colour emoji of the flag it is about go in front."""
+    # The phone already shows the app's name ("Flag Predictor"), so the title is the stretch and the
+    # body drops its "Isis Flag" opening: "Isis Flag" / "Possibly up to Light Blue by the end of tomorrow (60%)."
+    title = f'{NAMES[river]} Flag'
+    if body.startswith(title):
+        rest = body[len(title):].lstrip(':').lstrip()
+        body = rest[:1].upper() + rest[1:]
     if flag in EMOJI:
         body = f'{EMOJI[flag]} {body}'
     if direction in ARROW:
         body = f'{ARROW[direction]} {body}'
-    return {'river': river, 'title': 'Flag Predictor', 'body': body, 'url': SITE_URL, 'tag': f'flag-{river}'}
+    return {'river': river, 'title': title, 'body': body, 'url': SITE_URL, 'tag': f'flag-{river}'}
 
 
 def decide(bundle: dict, state: dict, now: Optional[datetime] = None) -> Tuple[List[dict], dict]:

@@ -28,7 +28,7 @@ class AlertTests(unittest.TestCase):
     def test_likely_change_once_then_today(self):
         msgs, st = decide(bundle(down_tom=0.8), {'isis': {'flag': 'red', 'sent': []}}, NOW)
         self.assertEqual(len(msgs), 1)
-        self.assertIn('likely down to Amber by the end of tomorrow (80%)', msgs[0]['body'])
+        self.assertIn('Likely down to Amber by the end of tomorrow (80%)', msgs[0]['body'])
         self.assertIn('Probably mid-morning tomorrow', msgs[0]['body'])
         msgs, st = decide(bundle(down_tom=0.85), st, NOW)            # same forecast an hour later: quiet
         self.assertEqual(msgs, [])
@@ -106,10 +106,10 @@ class AlertTests(unittest.TestCase):
         oo['up'] = {'flag': 'amber', 'when': None, 'split': {'amber': 0.4, 'red': 0.3}}
         msgs, _ = decide(b, {'isis': {'flag': 'dark_blue', 'sent': []}}, NOW)
         self.assertEqual(len(msgs), 1)
-        self.assertEqual(msgs[0]['body'], '⬆️ Isis Flag likely to go up by the end of tomorrow (70%): 🟠 Amber 40%, 🔴 Red 30%.')
+        self.assertEqual(msgs[0]['body'], '⬆️ Likely to go up by the end of tomorrow (70%): 🟠 Amber 40%, 🔴 Red 30%.')
         oo['up']['split'] = {'amber': 0.6, 'red': 0.1}                 # 86% agree on Amber: named
         msgs, _ = decide(b, {'isis': {'flag': 'dark_blue', 'sent': []}}, NOW)
-        self.assertEqual(msgs[0]['body'], '⬆️ 🟠 Isis Flag likely up to Amber by the end of tomorrow (70%).')
+        self.assertEqual(msgs[0]['body'], '⬆️ 🟠 Likely up to Amber by the end of tomorrow (70%).')
 
     def test_escalation_to_a_higher_flag(self):
         b = bundle(flag='green')
@@ -119,16 +119,16 @@ class AlertTests(unittest.TestCase):
         oo['up'] = {'flag': 'light_blue', 'when': None,
                     'split': {'light_blue': 0.45, 'dark_blue': 0.2, 'amber': 0.1, 'red': 0.05}}
         msgs, st = decide(b, {'isis': {'flag': 'green', 'sent': []}}, NOW)
-        self.assertIn('likely to go up by the end of tomorrow (85%): 🔷 Light Blue 45%, 🔵 Dark Blue 20%, 🟠 Amber 10%, 🔴 Red 5%', msgs[0]['body'])
+        self.assertIn('Likely to go up by the end of tomorrow (85%): 🔷 Light Blue 45%, 🔵 Dark Blue 20%, 🟠 Amber 10%, 🔴 Red 5%', msgs[0]['body'])
         self.assertEqual(decide(b, st, NOW)[0], [])                       # same forecast: quiet
         oo['windows']['tomorrow']['up'] = 0.9
         oo['up']['split'] = {'light_blue': 0.1, 'dark_blue': 0.1, 'amber': 0.2, 'red': 0.5}   # Amber or higher 70%
         msgs, st = decide(b, st, NOW)
-        self.assertEqual([m['body'] for m in msgs], ['⬆️ 🟠 Isis Flag now likely up to Amber by the end of tomorrow (70%).'])
+        self.assertEqual([m['body'] for m in msgs], ['⬆️ 🟠 Now likely up to Amber by the end of tomorrow (70%).'])
         self.assertEqual(decide(b, st, NOW)[0], [])
         oo['up']['split'] = {'amber': 0.2, 'red': 0.7}
         msgs, st = decide(b, st, NOW)
-        self.assertEqual([m['body'] for m in msgs], ['⬆️ 🔴 Isis Flag now likely up to Red by the end of tomorrow (70%).'])
+        self.assertEqual([m['body'] for m in msgs], ['⬆️ 🔴 Now likely up to Red by the end of tomorrow (70%).'])
 
     def test_rounded_to_5_percent_like_the_website(self):
         def up_bundle(up):
@@ -141,7 +141,8 @@ class AlertTests(unittest.TestCase):
         fresh = {'isis': {'flag': 'green', 'sent': []}}
         msgs, _ = decide(up_bundle(0.588), fresh, NOW)                  # shown as 60%: sent
         self.assertEqual(len(msgs), 1)
-        self.assertIn('possibly up to Light Blue by the end of tomorrow (60%)', msgs[0]['body'])
+        self.assertEqual(msgs[0]['title'], 'Isis Flag')
+        self.assertTrue(msgs[0]['body'].startswith('⬆️ 🔷 Possibly up to Light Blue by the end of tomorrow (60%)'))
         self.assertEqual(decide(up_bundle(0.574), fresh, NOW)[0], [])   # shown as 55%: not sent
         self.assertEqual(len(decide(up_bundle(0.575), fresh, NOW)[0]), 1)   # half rounds up, as on the page
         # recall at "now 10%" would contradict itself: it waits until the page shows 5% or less
@@ -155,7 +156,7 @@ class AlertTests(unittest.TestCase):
               'when': {'median_time': '2026-02-12T11:00:00+00:00'}}
         msgs, st = decide(bundle(black=bk), {'isis': {'flag': 'red', 'sent': []}}, NOW)
         self.assertEqual(len(msgs), 1)
-        self.assertIn('Isis Flag possibly to go Black by the end of tomorrow (65%)', msgs[0]['body'])
+        self.assertIn('Possibly to go Black by the end of tomorrow (65%)', msgs[0]['body'])
         low = dict(bk, windows={'today': 0.2, 'tomorrow': 0.55})              # 55%: below the 60% line
         self.assertEqual(decide(bundle(black=low), {'isis': {'flag': 'red', 'sent': []}}, NOW)[0], [])
         self.assertIn('0.39 m', msgs[0]['body'])
