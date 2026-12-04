@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <meta name="description" content="Every flag alert Flag Predictor has sent for the Isis and Godstow.">
+  <title>Previous alerts · Flag Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="346b17d1-de0e-46d3-ae12-be38907f1ef9"></script>
+  <style>
+    :root {
+      --bg: #f1f2f4; --surface: #ffffff; --surface-soft: #f8faf9;
+      --border: #d9e3df; --text: #122a23; --text-soft: #4a6058; --text-muted: #6b8079;
+      --accent: #0b3d2e; --accent-soft: #1c6b53;
+      --shadow: 0 6px 18px rgba(15, 30, 25, 0.08), 0 2px 4px rgba(15, 30, 25, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1614; --surface: #16221f; --surface-soft: #1a2825;
+        --border: #233530; --text: #e7efeb; --text-soft: #b2c5be; --text-muted: #7d958c;
+        --accent: #4ec39a; --accent-soft: #62d4ad; --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .page { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+    h1 { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; }
+    .lede { margin: 0 0 18px; color: var(--text-soft); line-height: 1.5; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft);
+      font: 600 13px Inter, sans-serif; color: var(--text-soft); cursor: pointer; }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    @media (prefers-color-scheme: dark) { .chip.active { color: #0b1815; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
+      padding: 6px 20px; margin-bottom: 16px; }
+    .day { margin: 0; padding: 14px 0 4px; font-size: 13px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; }
+    .alert { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .alert:last-child { border-bottom: none; }
+    .time { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 14px; padding-top: 1px; }
+    .meta { font-size: 12.5px; font-weight: 700; color: var(--text-soft); margin-bottom: 2px; }
+    .meta .kind { font-weight: 500; color: var(--text-muted); }
+    .body { font-size: 15px; line-height: 1.45; }
+    .empty { padding: 18px 0; color: var(--text-soft); }
+    footer { margin-top: 24px; text-align: center; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <a href="../">← 10-day forecast</a>
+  <h1>Previous alerts</h1>
+  <p class="lede">Every alert sent to phones signed up for flag alerts, newest first, in UK time.
+    Forecast alerts say a flag change is likely; flag-change alerts follow the official OURCs flag.</p>
+
+  <div class="chips" id="chips">
+    <button type="button" class="chip active" data-river="">All</button>
+    <button type="button" class="chip" data-river="isis">Isis</button>
+    <button type="button" class="chip" data-river="godstow">Godstow</button>
+  </div>
+  <section class="panel" id="list"><p class="empty">Loading…</p></section>
+
+  <footer>Alerts are sent by Flag Predictor, not by OURCs. Not an official OURCs product.
+    <a href="../">flagpredictor.com</a></footer>
+</div>
+
+<script>
+(function () {
+  const NAMES = { isis: 'Isis', godstow: 'Godstow' };
+  const KIND = { forecast: 'Forecast', change: 'Flag changed', test: 'Test' };
+  const list = document.getElementById('list');
+  const dayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+  let alerts = [];
+  let river = '';
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // The first alerts (2 Dec 2026) put "Isis Flag" in the text, not the title: show them like the rest.
+  function text(a) {
+    const name = (NAMES[a.river] || '') + ' Flag ';
+    return String(a.body || '').replace(new RegExp('^((?:\\S+ )*?)' + name + '(\\w)'), (m, pre, c) => pre + c.toUpperCase());
+  }
+
+  function render() {
+    const shown = alerts.filter((a) => a.kind !== 'test' && (!river || a.river === river));
+    if (!shown.length) {
+      list.innerHTML = '<p class="empty">No alerts yet' + (river ? ' for ' + NAMES[river] : '') + '.</p>';
+      return;
+    }
+    let html = '', day = '';
+    for (const a of shown) {
+      const t = new Date(a.t);
+      const d = dayFmt.format(t);
+      if (d !== day) { html += `<h2 class="day">${esc(d)}</h2>`; day = d; }
+      html += `<div class="alert"><div class="time">${esc(timeFmt.format(t))}</div><div>`
+        + `<div class="meta">${esc(NAMES[a.river] || a.river)} <span class="kind">· ${esc(KIND[a.kind] || a.kind)}</span></div>`
+        + `<div class="body">${esc(text(a))}</div></div></div>`;
+    }
+    list.innerHTML = html;
+  }
+
+  document.getElementById('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    river = b.dataset.river;
+    for (const c of document.querySelectorAll('.chip')) c.classList.toggle('active', c === b);
+    render();
+  });
+
+  fetch('history.json?t=' + Date.now(), { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((j) => { alerts = (j.alerts || []).slice().sort((a, b) => (a.t < b.t ? 1 : -1)); render(); })
+    .catch(() => { list.innerHTML = '<p class="empty">Could not load the alert history.</p>'; });
+})();
+</script>
+<script data-goatcounter="https://robertds413.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
