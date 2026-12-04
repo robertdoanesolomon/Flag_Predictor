@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Iterator, Optional
 
@@ -65,9 +66,13 @@ class Cloudflare:
         r.raise_for_status()
         return r.text
 
-    def put(self, key: str, value: str) -> None:
-        self._json(self.s.put(self._url(f'/storage/kv/namespaces/{self.ns}/values/{key}'), data=value.encode(),
-                              headers={'Content-Type': 'text/plain'}))
+    def put(self, key: str, value: str, metadata: Optional[dict] = None) -> None:
+        url = self._url(f'/storage/kv/namespaces/{self.ns}/values/{key}')
+        if metadata is None:
+            self._json(self.s.put(url, data=value.encode(), headers={'Content-Type': 'text/plain'}))
+        else:   # value and metadata together: a multipart form
+            self._json(self.s.put(url, files={'value': (None, value.encode()),
+                                              'metadata': (None, json.dumps(metadata))}))
 
     def delete(self, key: str) -> None:
         r = self.s.delete(self._url(f'/storage/kv/namespaces/{self.ns}/values/{key}'))
@@ -75,14 +80,18 @@ class Cloudflare:
             self._json(r)
 
     def keys(self, prefix: str) -> Iterator[str]:
+        for k in self.keys_with_metadata(prefix):
+            yield k['name']
+
+    def keys_with_metadata(self, prefix: str) -> Iterator[dict]:
+        """{name, metadata?} for each key with this prefix (one listing call per 1000 keys)."""
         cursor = None
         while True:
             params = {'prefix': prefix, 'limit': 1000}
             if cursor:
                 params['cursor'] = cursor
             j = self._json(self.s.get(self._url(f'/storage/kv/namespaces/{self.ns}/keys'), params=params))
-            for k in j['result']:
-                yield k['name']
+            yield from j['result']
             cursor = (j.get('result_info') or {}).get('cursor')
             if not cursor:
                 return

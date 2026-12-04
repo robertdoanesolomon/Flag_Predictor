@@ -126,15 +126,30 @@ export async function checkFlags(env, fetchStatus = (r) => fetch(`https://ourcs.
       tag: `flag-change-${river}-${flag.setAt || flag.key}`,
       renotify: false,
     };
+    let signups = 0, sent = 0, failed = 0;
     for (const s of subs) {
       if (!(s.rivers || []).includes(river)) continue;
+      signups += 1;
       try {
         const status = await sendPush(s.subscription, payload, vapid);
         if (status === 404 || status === 410) await env.SUBS.delete(s.key);
-      } catch (e) { /* one bad subscription must not stop the rest */ }
+        else if (status >= 200 && status < 300) sent += 1;
+        else failed += 1;
+      } catch (e) { failed += 1; /* one bad subscription must not stop the rest */ }
     }
+    await logAlert(env, river, payload, { from: prev.key, to: flag.key, set_at: flag.setAt, signups, sent, failed });
   }
   return changes;
+}
+
+// ---- alert log (push/alert_log.py copies it into docs/alerts/history.json) ----
+/** One KV entry per alert sent: the alert in the key's metadata, delivery counts in the value. */
+export async function logAlert(env, river, payload, extra = {}, now = new Date()) {
+  const t = now.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const meta = { t, river, kind: 'change', title: payload.title, body: String(payload.body).slice(0, 600) };
+  try {
+    await env.SUBS.put(`log:${t}:${river}:change:0`, JSON.stringify({ ...meta, ...extra }), { metadata: meta });
+  } catch (e) { /* the log must never stop an alert */ }
 }
 
 // ---- the official flags now, for the page (GET /flags) ----

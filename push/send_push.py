@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import alert_log  # noqa: E402
 from alerts import NAMES, RIVERS, SITE_URL, decide  # noqa: E402
 from cloudflare import Cloudflare  # noqa: E402
 
@@ -95,7 +96,9 @@ def main() -> None:
         msgs = [{'river': r, 'title': f'{NAMES[r]} Flag', 'tag': f'test-{r}', 'url': SITE_URL,
                  'body': 'Test alert: flag alerts are working.'} for r in rivers]
         print('[alerts] sending test:', json.dumps(msgs))
-        print('[alerts]', send(cf, msgs, subs))
+        result = send(cf, msgs, subs)
+        print('[alerts]', result)
+        alert_log.write(cf, msgs, 'test', {'signups': by_river, **result})
         return
 
     if not BUNDLE.exists():
@@ -110,10 +113,15 @@ def main() -> None:
         print('[alerts] dry run: new state', json.dumps(new_state))
         return
     if msgs and subs:
-        print('[alerts]', send(cf, msgs, subs))
+        result = send(cf, msgs, subs)
+        print('[alerts]', result)
     elif not msgs:
         print('[alerts] nothing to send')
+    else:
+        result = {'sent': 0, 'failed': 0, 'removed': 0}
     cf.put(STATE_KEY, json.dumps(new_state))
+    if msgs:     # logged whether or not anyone was signed up: the alert was issued
+        alert_log.write(cf, msgs, 'forecast', {'signups': by_river, **result})
 
 
 if __name__ == '__main__':
