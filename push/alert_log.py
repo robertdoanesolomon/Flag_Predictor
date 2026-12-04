@@ -70,7 +70,7 @@ def sync(cf, path: Path = HISTORY) -> int:
     """Copy the KV log into the history file; returns the number of alerts in it."""
     existing = json.loads(path.read_text()) if path.exists() else {}
     listed = list(cf.keys_with_metadata(PREFIX))
-    hist = merge(existing, listed)
+    hist = {**existing, **merge(existing, listed)}       # keeps any note on the file
     if hist['alerts'] != existing.get('alerts'):
         path.parent.mkdir(parents=True, exist_ok=True)
         hist['updated_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

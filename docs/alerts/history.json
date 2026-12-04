@@ -1,5 +1,31 @@
 {
  "version": 1,
- "alerts": [],
- "updated_at": "2026-12-04T16:15:54Z"
+ "alerts": [
+  {
+   "id": "log:2026-12-03T15:30:50Z:godstow:forecast:0",
+   "t": "2026-12-03T15:30:50Z",
+   "river": "godstow",
+   "kind": "forecast",
+   "title": "Godstow Flag",
+   "body": "⬆️ 🟠 Amber no longer expected by the end of tomorrow (now 5%)."
+  },
+  {
+   "id": "log:2026-12-02T16:14:36Z:godstow:forecast:0",
+   "t": "2026-12-02T16:14:36Z",
+   "river": "godstow",
+   "kind": "forecast",
+   "title": "Godstow Flag",
+   "body": "⬆️ 🟠 Possibly up to Amber by the end of tomorrow (60%). If so, probably early afternoon tomorrow."
+  },
+  {
+   "id": "log:2026-12-02T15:41:42Z:isis:forecast:0",
+   "t": "2026-12-02T15:41:42Z",
+   "river": "isis",
+   "kind": "forecast",
+   "title": "Flag Predictor",
+   "body": "⬆️ 🔷 Isis Flag possibly up to Light Blue by the end of tomorrow (60%). If so, probably early afternoon tomorrow."
+  }
+ ],
+ "updated_at": "2026-12-04T16:25:00Z",
+ "note": "Alerts before 4 Dec 2026 recovered from the GitHub Actions logs of the forecast runs (19 Oct - 4 Dec 2026); none were sent before 2 Dec, and no official flag changed in that time."
 }
