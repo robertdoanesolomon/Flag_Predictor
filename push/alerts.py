@@ -10,7 +10,9 @@ Per stretch (Isis, Godstow), from the main page's bundle (docs/forecast_data.jso
                                                                -> "Isis Flag" / "Now likely up to Red by tomorrow (70%)"
 * recall: after a "likely" alert, the chance of that change by the end of its window falls below RECALL
                                                                -> "Isis Flag" / "Amber no longer expected by the end of tomorrow (now under 5%)."
-* Isis only: Black likely by the end of tomorrow (>= LIKELY), or, when Black, likely back to Red.
+* Isis only: Black likely by the end of tomorrow (>= LIKELY), or, when Black, likely back to Red. While the
+  flag is Grey these say Iffley Lock is at (or back below) Black-flag level instead: OURCs has kept the flag
+  Grey at that level (Dec 2020, Sep 2024).
 
 Every chance is rounded to the nearest 5% before it is compared (_r5), as on the website, so an
 alert goes out exactly when the page shows the chance at or over the line (59% shows as 60%: sent).
@@ -248,10 +250,20 @@ def decide(bundle: dict, state: dict, now: Optional[datetime] = None) -> Tuple[L
                 sent.discard(key)
             elif _r5(p_tom) >= max(LIKELY, floor) and key not in sent:
                 when = _when((bk.get('when') or {}).get('median_time'), now)
-                text = (f'{NAMES[river]} Flag {_word(p_tom)} back to Red from Black by the end of tomorrow ({_pct(p_tom)}).{_if_so(when, p_tom)}' if is_black
-                        else f'{NAMES[river]} Flag {_word(p_tom)} to go Black by the end of tomorrow ({_pct(p_tom)}): Iffley Lock is at '
-                             f"{bk.get('level_m', 0):.2f} m.{_if_so(when, p_tom)}")
-                msgs.append(_msg(river, text, 'red' if is_black else 'black', 'down' if is_black else 'up'))
+                if flag == 'grey':
+                    # OURCs has kept the flag Grey at Black-flag levels (Dec 2020, Sep 2024), so say what
+                    # the river is doing, not that the flag will change.
+                    text = (f'Grey flag: Iffley Lock {_word(p_tom)} back below Black-flag level by the end of tomorrow '
+                            f'({_pct(p_tom)}).{_if_so(when, p_tom)}' if is_black
+                            else f'Grey flag, but Iffley Lock {_word(p_tom)} at Black-flag level by the end of tomorrow '
+                                 f"({_pct(p_tom)}): now {bk.get('level_m', 0):.2f} m. OURCs has kept the flag Grey at this "
+                                 f'level before.{_if_so(when, p_tom)}')
+                    msgs.append(_msg(river, text, 'grey'))
+                else:
+                    text = (f'{NAMES[river]} Flag {_word(p_tom)} back to Red from Black by the end of tomorrow ({_pct(p_tom)}).{_if_so(when, p_tom)}' if is_black
+                            else f'{NAMES[river]} Flag {_word(p_tom)} to go Black by the end of tomorrow ({_pct(p_tom)}): Iffley Lock is at '
+                                 f"{bk.get('level_m', 0):.2f} m.{_if_so(when, p_tom)}")
+                    msgs.append(_msg(river, text, 'red' if is_black else 'black', 'down' if is_black else 'up'))
                 sent.add(key)
         if est:
             for m in msgs[n_before:]:

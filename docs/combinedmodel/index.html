@@ -1651,6 +1651,13 @@
     const lead = (w) => (w === 'Possible' ? 'Possibly' : w === 'Small chance' ? 'Small chance:' : w);
     const wT = outlookWord(pT), wM = outlookWord(pM);
     let main;
+    if (isBlack && off.flag === 'grey') {
+      if (!wM) main = 'Likely to stay at Black-flag level today and tomorrow';
+      else if (wT && wT === wM) main = `${lead(wT)} back below Black-flag level today (${outlookPct(pT)})`;
+      else main = `${lead(wM)} back below Black-flag level by tomorrow (${outlookPct(pM)})`;
+      return { main, sub: `Iffley Lock is at Black-flag level, but the flag is Grey: OURCs has kept it Grey at this level before. The level usually counts as back down below about ${b.down_m.toFixed(2)} m.${wM ? ` Today: ${outlookPct(pT)}.` : ''}${when}`,
+               now: null, tomorrow: [], strength: pM };
+    }
     if (isBlack) {
       if (!wM) main = 'Likely to stay Black today and tomorrow';
       else if (wT && wT === wM) main = `${lead(wT)} back to Red today (${outlookPct(pT)})`;
@@ -1659,6 +1666,14 @@
                now: 'black', tomorrow: pM >= 0.5 ? ['red'] : pM >= 0.2 ? ['black', 'red'] : ['black'], strength: pM };
     }
     const now = off && FLAG_COLORS[off.flag] ? off.flag : 'red';
+    if (off.flag === 'grey') {
+      // OURCs has kept the flag Grey at Black-flag levels (Dec 2020, Sep 2024): the river, not the flag.
+      if (!wM) main = `Unlikely to reach Black-flag level by tomorrow (${outlookPct(pM)})`;
+      else if (wT && wT === wM) main = `${lead(wT)} at Black-flag level today (${outlookPct(pT)})`;
+      else main = `${lead(wM)} at Black-flag level by tomorrow (${outlookPct(pM)})`;
+      return { main, sub: `Black-flag level is about ${b.up_m.toFixed(2)} m at Iffley Lock. The flag is Grey: OURCs has kept it Grey at this level before.${wM ? ` Today: ${outlookPct(pT)}.` : ''}${when}`,
+               now: null, tomorrow: [], strength: pM };
+    }
     if (!wM) main = `Unlikely to go Black by tomorrow (${outlookPct(pM)})`;
     else if (wT && wT === wM) main = `${lead(wT)} Black today (${outlookPct(pT)})`;
     else main = `${lead(wM)} Black by tomorrow (${outlookPct(pM)})`;
@@ -1793,7 +1808,7 @@
       if (blk && offCard && off.flag === 'red' && offCard.strength === 0 && blk.strength >= 0.2) {
         cards[0] = cardHtml('Official flag', { ...offCard, main: 'No change expected, other than to Black' }, outOfSync);
       }
-      if (blk) cards.push(cardHtml(`Black flag &middot; <span class="fc-value">Iffley ${loc.black.level_m.toFixed(2)} m</span>`, blk, false));
+      if (blk) cards.push(cardHtml(`${off.flag === 'grey' ? 'Black-flag level' : 'Black flag'} &middot; <span class="fc-value">Iffley ${loc.black.level_m.toFixed(2)} m</span>`, blk, false));
     }
     let tile = '';
     if (off) {

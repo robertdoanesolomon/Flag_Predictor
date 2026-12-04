@@ -163,7 +163,13 @@ class AlertTests(unittest.TestCase):
         self.assertIn('If so, probably mid-morning today', msgs[0]['body'])
         self.assertEqual(decide(bundle(black=bk), st, NOW)[0], [])
         grey = decide(bundle(flag='grey', black=bk), {'isis': {'flag': 'grey', 'sent': []}}, NOW)[0]
-        self.assertTrue(any('go Black' in m['body'] for m in grey))
+        self.assertEqual(len(grey), 1)                    # Grey: the river at Black level, not a Black flag
+        self.assertTrue(grey[0]['body'].startswith('⚪ Grey flag, but Iffley Lock possibly at Black-flag level by the end of tomorrow (65%): now 0.39 m.'))
+        self.assertNotIn('go Black', grey[0]['body'])
+        down = dict(bk, black_now=True)
+        grey = decide(bundle(flag='grey', black=down), {'isis': {'flag': 'grey', 'sent': []}}, NOW)[0]
+        self.assertIn('Grey flag: Iffley Lock possibly back below Black-flag level', grey[0]['body'])
+        self.assertNotIn('Red', grey[0]['body'])
         for f in ('amber', 'dark_blue', 'black'):                             # other flags: no Black alert
             ms = decide(bundle(flag=f, black=bk), {'isis': {'flag': f, 'sent': []}}, NOW)[0]
             self.assertFalse(any('Black' in m['body'] for m in ms), f)
