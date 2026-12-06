@@ -569,3 +569,8 @@ issued,item,kind,lower,usual,higher,source,go,too_early
 2026-12-04,Michaelmas 2026,period,0.27,0.64,0.09,live,,
 2026-12-04,Torpids 2027,torpids,,,,live,0.83,False
 2026-12-04,Trinity 2027,period,0.34,0.36,0.3,live,,
+2026-12-05,Christmas Vac 2026,period,0.45,0.43,0.12,live,,
+2026-12-05,Easter Vac 2027,period,0.36,0.38,0.26,live,,
+2026-12-05,Hilary 2027,period,0.51,0.4,0.09,live,,
+2026-12-05,Torpids 2027,torpids,,,,live,0.83,False
+2026-12-05,Trinity 2027,period,0.34,0.35,0.31,live,,
