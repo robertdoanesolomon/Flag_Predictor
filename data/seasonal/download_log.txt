@@ -87,3 +87,7 @@ done: 12 ok, 0 failed; files now: 48
 1 requests to make
 ecmwf_s51_fc_2026_11: ok (system 51, 1 years, 267 s)
 done: 1 ok, 0 failed; files now: 49
+--- 2026-12-06 16:36 UTC (latest)
+1 requests to make
+ecmwf_s51_fc_2026_12: ok (system 51, 1 years, 82 s)
+done: 1 ok, 0 failed; files now: 50
