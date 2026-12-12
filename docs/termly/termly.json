@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11 22:25 UTC",
- "issued": "2026-12-10",
+ "generated": "2026-12-12 05:16 UTC",
+ "issued": "2026-12-11",
  "members": 33,
  "member_years": [
   1993,
@@ -38,19 +38,19 @@
   2025
  ],
  "state": {
-  "date": "2026-12-10",
-  "flow": 13.58,
-  "flow_7d": 17.59,
-  "normal": 19.9,
-  "pct_normal_7d": 102.0,
-  "pct_normal_90d": 53.0,
+  "date": "2026-12-11",
+  "flow": 13.01,
+  "flow_7d": 16.01,
+  "normal": 20.1,
+  "pct_normal_7d": 93.0,
+  "pct_normal_90d": 54.0,
   "wetter_years_90d": 26,
   "n_years": 33,
-  "pct_normal_14d": 87.0,
-  "wetter_years_14d": 21,
-  "wetter_years_7d": 16,
-  "score_7d": -0.092,
-  "score_90d": -0.924
+  "pct_normal_14d": 90.0,
+  "wetter_years_14d": 20,
+  "wetter_years_7d": 18,
+  "score_7d": -0.208,
+  "score_90d": -0.907
  },
  "lines": {
   "isis": [
@@ -87,23 +87,23 @@
     "end": "2027-01-09",
     "full_term_start": "2027-04-25",
     "days": 35,
-    "days_done": 5,
+    "days_done": 6,
     "tercile": {
-     "lower": 0.38,
+     "lower": 0.45,
      "higher": 0.13,
-     "usual": 0.49
+     "usual": 0.42
     },
     "lead": "during",
     "trust": 0.9,
     "flags": {
      "green": {
-      "so_far": 5,
-      "median": 17.8,
+      "so_far": 6,
+      "median": 19.5,
       "p10": 13.0,
-      "p90": 32.0,
-      "mean": 20.2,
+      "p90": 33.0,
+      "mean": 21.6,
       "clim_median": 14.0,
-      "clim_p10": 5.0,
+      "clim_p10": 6.0,
       "clim_p90": 35.0,
       "normal_mean": 15.5,
       "normal_median": 16.0,
@@ -113,13 +113,13 @@
      },
      "blue": {
       "so_far": 0,
-      "median": 7.0,
-      "p10": 1.1,
+      "median": 6.0,
+      "p10": 1.0,
       "p90": 11.0,
-      "mean": 6.6,
-      "clim_median": 4.0,
+      "mean": 6.0,
+      "clim_median": 3.0,
       "clim_p10": 0.0,
-      "clim_p90": 13.8,
+      "clim_p90": 14.0,
       "normal_mean": 5.7,
       "normal_median": 5.0,
       "normal_p10": 0.2,
@@ -143,10 +143,10 @@
      },
      "red": {
       "so_far": 0,
-      "median": 5.0,
+      "median": 3.0,
       "p10": 0.0,
-      "p90": 16.0,
-      "mean": 6.5,
+      "p90": 14.0,
+      "mean": 5.8,
       "clim_median": 9.0,
       "clim_p10": 0.0,
       "clim_p90": 20.6,
@@ -157,12 +157,12 @@
       "skill": 0.225
      }
     },
-    "chance_red_week": 0.48,
+    "chance_red_week": 0.43,
     "chance_red_week_normal": 0.58,
     "analogs": [
      {
       "label": "Christmas Vac 2010",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 34,
        "blue": 1,
@@ -172,7 +172,7 @@
      },
      {
       "label": "Christmas Vac 2016",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 35,
        "blue": 0,
@@ -182,7 +182,7 @@
      },
      {
       "label": "Christmas Vac 2001",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 28,
        "blue": 0,
@@ -192,7 +192,7 @@
      },
      {
       "label": "Christmas Vac 2005",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 32,
        "blue": 1,
@@ -202,7 +202,7 @@
      },
      {
       "label": "Christmas Vac 1994",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 16,
        "blue": 9,
@@ -212,7 +212,7 @@
      },
      {
       "label": "Christmas Vac 2015",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 13,
        "blue": 13,
@@ -222,7 +222,7 @@
      },
      {
       "label": "Christmas Vac 1997",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 16,
        "blue": 5,
@@ -232,9 +232,9 @@
      }
     ],
     "tercile_river_only": {
-     "lower": 0.44,
-     "higher": 0.15,
-     "usual": 0.41
+     "lower": 0.47,
+     "higher": 0.14,
+     "usual": 0.39
     }
    },
    {
@@ -247,19 +247,19 @@
     "days": 63,
     "days_done": 0,
     "tercile": {
-     "lower": 0.43,
-     "higher": 0.15,
-     "usual": 0.42
+     "lower": 0.45,
+     "higher": 0.14,
+     "usual": 0.41
     },
     "lead": "up to 1 month",
     "trust": 0.8,
     "flags": {
      "green": {
       "so_far": 0,
-      "median": 33.8,
-      "p10": 4.2,
-      "p90": 51.8,
-      "mean": 30.6,
+      "median": 34.5,
+      "p10": 4.0,
+      "p90": 53.3,
+      "mean": 31.4,
       "clim_median": 22.0,
       "clim_p10": 0.4,
       "clim_p90": 54.8,
@@ -272,9 +272,9 @@
      "blue": {
       "so_far": 0,
       "median": 14.0,
-      "p10": 1.0,
-      "p90": 22.0,
-      "mean": 13.3,
+      "p10": 2.0,
+      "p90": 22.3,
+      "mean": 13.5,
       "clim_median": 15.0,
       "clim_p10": 2.0,
       "clim_p90": 27.0,
@@ -289,7 +289,7 @@
       "median": 3.0,
       "p10": 0.0,
       "p90": 8.0,
-      "mean": 3.6,
+      "mean": 3.4,
       "clim_median": 4.0,
       "clim_p10": 0.2,
       "clim_p90": 7.8,
@@ -301,10 +301,10 @@
      },
      "red": {
       "so_far": 0,
-      "median": 12.0,
+      "median": 11.6,
       "p10": 0.0,
-      "p90": 38.3,
-      "mean": 15.5,
+      "p90": 36.8,
+      "mean": 14.7,
       "clim_median": 17.0,
       "clim_p10": 0.0,
       "clim_p90": 46.8,
@@ -315,12 +315,12 @@
       "skill": 0.179
      }
     },
-    "chance_red_week": 0.6,
+    "chance_red_week": 0.57,
     "chance_red_week_normal": 0.64,
     "analogs": [
      {
       "label": "Hilary 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 61,
        "blue": 2,
@@ -330,7 +330,7 @@
      },
      {
       "label": "Hilary 2017",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 45,
        "blue": 14,
@@ -340,7 +340,7 @@
      },
      {
       "label": "Hilary 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 43,
        "blue": 12,
@@ -350,7 +350,7 @@
      },
      {
       "label": "Hilary 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 34,
        "blue": 13,
@@ -360,7 +360,7 @@
      },
      {
       "label": "Hilary 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 9,
        "blue": 17,
@@ -370,7 +370,7 @@
      },
      {
       "label": "Hilary 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 20,
        "blue": 12,
@@ -380,7 +380,7 @@
      },
      {
       "label": "Hilary 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 4,
        "blue": 9,
@@ -405,8 +405,8 @@
     "days": 35,
     "days_done": 0,
     "tercile": {
-     "lower": 0.35,
-     "higher": 0.3,
+     "lower": 0.33,
+     "higher": 0.32,
      "usual": 0.35
     },
     "lead": "3-4 months",
@@ -414,10 +414,10 @@
     "flags": {
      "green": {
       "so_far": 0,
-      "median": 28.5,
+      "median": 27.5,
       "p10": 7.0,
       "p90": 35.0,
-      "mean": 25.6,
+      "mean": 25.5,
       "clim_median": 29.0,
       "clim_p10": 7.0,
       "clim_p90": 35.0,
@@ -435,7 +435,7 @@
       "mean": 5.0,
       "clim_median": 3.0,
       "clim_p10": 0.0,
-      "clim_p90": 10.0,
+      "clim_p90": 9.8,
       "normal_mean": 4.6,
       "normal_median": 2.0,
       "normal_p10": 0.0,
@@ -447,7 +447,7 @@
       "median": 0.0,
       "p10": 0.0,
       "p90": 3.0,
-      "mean": 1.0,
+      "mean": 0.9,
       "clim_median": 0.0,
       "clim_p10": 0.0,
       "clim_p90": 3.0,
@@ -461,8 +461,8 @@
       "so_far": 0,
       "median": 0.0,
       "p10": 0.0,
-      "p90": 10.0,
-      "mean": 3.4,
+      "p90": 9.8,
+      "mean": 3.5,
       "clim_median": 0.0,
       "clim_p10": 0.0,
       "clim_p90": 15.8,
@@ -473,12 +473,12 @@
       "skill": 0.053
      }
     },
-    "chance_red_week": 0.17,
+    "chance_red_week": 0.18,
     "chance_red_week_normal": 0.18,
     "analogs": [
      {
       "label": "Easter Vac 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 42,
        "blue": 0,
@@ -488,7 +488,7 @@
      },
      {
       "label": "Easter Vac 2017",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 35,
        "blue": 0,
@@ -498,17 +498,17 @@
      },
      {
       "label": "Easter Vac 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
-       "green": 22,
-       "blue": 13,
+       "green": 23,
+       "blue": 12,
        "amber": 0,
        "red": 0
       }
      },
      {
       "label": "Easter Vac 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 27,
        "blue": 8,
@@ -518,7 +518,7 @@
      },
      {
       "label": "Easter Vac 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 31,
        "blue": 2,
@@ -528,7 +528,7 @@
      },
      {
       "label": "Easter Vac 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 7,
        "blue": 20,
@@ -538,7 +538,7 @@
      },
      {
       "label": "Easter Vac 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 25,
        "blue": 4,
@@ -548,8 +548,8 @@
      }
     ],
     "tercile_river_only": {
-     "lower": 0.35,
-     "higher": 0.3,
+     "lower": 0.33,
+     "higher": 0.32,
      "usual": 0.35
     }
    },
@@ -604,8 +604,8 @@
       "so_far": 0,
       "median": 0.0,
       "p10": 0.0,
-      "p90": 1.2,
-      "mean": 0.3,
+      "p90": 1.7,
+      "mean": 0.4,
       "clim_median": 0.0,
       "clim_p10": 0.0,
       "clim_p90": 1.8,
@@ -636,7 +636,7 @@
     "analogs": [
      {
       "label": "Trinity 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 63,
        "blue": 0,
@@ -646,17 +646,7 @@
      },
      {
       "label": "Trinity 2017",
-      "pct_normal_90d": 56,
-      "days": {
-       "green": 63,
-       "blue": 0,
-       "amber": 0,
-       "red": 0
-      }
-     },
-     {
-      "label": "Trinity 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 57,
       "days": {
        "green": 63,
        "blue": 0,
@@ -666,7 +656,17 @@
      },
      {
       "label": "Trinity 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
+      "days": {
+       "green": 63,
+       "blue": 0,
+       "amber": 0,
+       "red": 0
+      }
+     },
+     {
+      "label": "Trinity 2006",
+      "pct_normal_90d": 69,
       "days": {
        "green": 63,
        "blue": 0,
@@ -676,7 +676,7 @@
      },
      {
       "label": "Trinity 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 63,
        "blue": 0,
@@ -686,7 +686,7 @@
      },
      {
       "label": "Trinity 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 60,
        "blue": 0,
@@ -696,7 +696,7 @@
      },
      {
       "label": "Trinity 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 48,
        "blue": 10,
@@ -721,23 +721,23 @@
     "end": "2027-01-09",
     "full_term_start": "2027-04-25",
     "days": 35,
-    "days_done": 5,
+    "days_done": 6,
     "tercile": {
-     "lower": 0.38,
+     "lower": 0.45,
      "higher": 0.13,
-     "usual": 0.49
+     "usual": 0.42
     },
     "lead": "during",
     "trust": 0.9,
     "flags": {
      "green": {
-      "so_far": 5,
-      "median": 23.0,
-      "p10": 13.0,
-      "p90": 33.3,
-      "mean": 23.2,
-      "clim_median": 19.0,
-      "clim_p10": 6.4,
+      "so_far": 6,
+      "median": 25.0,
+      "p10": 14.0,
+      "p90": 35.0,
+      "mean": 24.5,
+      "clim_median": 20.0,
+      "clim_p10": 7.2,
       "clim_p90": 35.0,
       "normal_mean": 18.4,
       "normal_median": 18.0,
@@ -747,10 +747,10 @@
      },
      "amber": {
       "so_far": 0,
-      "median": 6.0,
-      "p10": 2.0,
-      "p90": 11.0,
-      "mean": 6.1,
+      "median": 5.7,
+      "p10": 0.2,
+      "p90": 10.2,
+      "mean": 5.4,
       "clim_median": 6.0,
       "clim_p10": 0.0,
       "clim_p90": 11.8,
@@ -762,10 +762,10 @@
      },
      "red": {
       "so_far": 0,
-      "median": 3.5,
+      "median": 2.2,
       "p10": 0.0,
-      "p90": 14.0,
-      "mean": 5.7,
+      "p90": 13.7,
+      "mean": 5.1,
       "clim_median": 9.0,
       "clim_p10": 0.0,
       "clim_p90": 18.8,
@@ -776,12 +776,12 @@
       "skill": 0.202
      }
     },
-    "chance_red_week": 0.44,
+    "chance_red_week": 0.4,
     "chance_red_week_normal": 0.58,
     "analogs": [
      {
       "label": "Christmas Vac 2010",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 35,
        "amber": 0,
@@ -790,7 +790,7 @@
      },
      {
       "label": "Christmas Vac 2016",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 35,
        "amber": 0,
@@ -798,17 +798,8 @@
       }
      },
      {
-      "label": "Christmas Vac 2005",
-      "pct_normal_90d": 68,
-      "days": {
-       "green": 32,
-       "amber": 3,
-       "red": 0
-      }
-     },
-     {
       "label": "Christmas Vac 2001",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 28,
        "amber": 0,
@@ -816,8 +807,17 @@
       }
      },
      {
+      "label": "Christmas Vac 2005",
+      "pct_normal_90d": 69,
+      "days": {
+       "green": 32,
+       "amber": 3,
+       "red": 0
+      }
+     },
+     {
       "label": "Christmas Vac 1994",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 19,
        "amber": 12,
@@ -826,7 +826,7 @@
      },
      {
       "label": "Christmas Vac 2015",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 20,
        "amber": 6,
@@ -835,7 +835,7 @@
      },
      {
       "label": "Christmas Vac 1997",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 18,
        "amber": 7,
@@ -844,9 +844,9 @@
      }
     ],
     "tercile_river_only": {
-     "lower": 0.44,
-     "higher": 0.15,
-     "usual": 0.41
+     "lower": 0.47,
+     "higher": 0.14,
+     "usual": 0.39
     }
    },
    {
@@ -859,19 +859,19 @@
     "days": 63,
     "days_done": 0,
     "tercile": {
-     "lower": 0.43,
-     "higher": 0.15,
-     "usual": 0.42
+     "lower": 0.45,
+     "higher": 0.14,
+     "usual": 0.41
     },
     "lead": "up to 1 month",
     "trust": 0.8,
     "flags": {
      "green": {
       "so_far": 0,
-      "median": 40.1,
-      "p10": 9.0,
-      "p90": 56.7,
-      "mean": 37.7,
+      "median": 40.5,
+      "p10": 9.4,
+      "p90": 58.3,
+      "mean": 38.5,
       "clim_median": 34.0,
       "clim_p10": 6.2,
       "clim_p90": 58.6,
@@ -884,24 +884,24 @@
      "amber": {
       "so_far": 0,
       "median": 10.0,
-      "p10": 4.0,
+      "p10": 3.5,
       "p90": 21.0,
       "mean": 11.0,
       "clim_median": 12.0,
       "clim_p10": 2.4,
-      "clim_p90": 23.8,
+      "clim_p90": 24.0,
       "normal_mean": 13.0,
       "normal_median": 13.0,
       "normal_p10": 2.8,
-      "normal_p90": 23.0,
+      "normal_p90": 23.8,
       "skill": 0.118
      },
      "red": {
       "so_far": 0,
-      "median": 10.4,
+      "median": 10.0,
       "p10": 0.0,
-      "p90": 34.8,
-      "mean": 14.3,
+      "p90": 34.4,
+      "mean": 13.5,
       "clim_median": 16.0,
       "clim_p10": 0.0,
       "clim_p90": 44.6,
@@ -912,12 +912,12 @@
       "skill": 0.171
      }
     },
-    "chance_red_week": 0.6,
+    "chance_red_week": 0.56,
     "chance_red_week_normal": 0.64,
     "analogs": [
      {
       "label": "Hilary 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 63,
        "amber": 0,
@@ -926,7 +926,7 @@
      },
      {
       "label": "Hilary 2017",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 53,
        "amber": 9,
@@ -935,7 +935,7 @@
      },
      {
       "label": "Hilary 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 48,
        "amber": 12,
@@ -944,7 +944,7 @@
      },
      {
       "label": "Hilary 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 40,
        "amber": 13,
@@ -953,7 +953,7 @@
      },
      {
       "label": "Hilary 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 13,
        "amber": 24,
@@ -962,7 +962,7 @@
      },
      {
       "label": "Hilary 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 25,
        "amber": 12,
@@ -971,7 +971,7 @@
      },
      {
       "label": "Hilary 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 7,
        "amber": 13,
@@ -995,8 +995,8 @@
     "days": 35,
     "days_done": 0,
     "tercile": {
-     "lower": 0.35,
-     "higher": 0.3,
+     "lower": 0.33,
+     "higher": 0.32,
      "usual": 0.35
     },
     "lead": "3-4 months",
@@ -1005,13 +1005,13 @@
      "green": {
       "so_far": 0,
       "median": 32.0,
-      "p10": 13.3,
+      "p10": 11.0,
       "p90": 35.0,
-      "mean": 28.7,
+      "mean": 28.5,
       "clim_median": 32.0,
       "clim_p10": 11.2,
       "clim_p90": 35.0,
-      "normal_mean": 28.9,
+      "normal_mean": 29.0,
       "normal_median": 32.0,
       "normal_p10": 12.8,
       "normal_p90": 35.0,
@@ -1021,12 +1021,12 @@
       "so_far": 0,
       "median": 2.0,
       "p10": 0.0,
-      "p90": 9.8,
+      "p90": 10.0,
       "mean": 3.3,
       "clim_median": 2.0,
       "clim_p10": 0.0,
       "clim_p90": 10.2,
-      "normal_mean": 3.2,
+      "normal_mean": 3.1,
       "normal_median": 2.0,
       "normal_p10": 0.0,
       "normal_p90": 8.8,
@@ -1036,8 +1036,8 @@
       "so_far": 0,
       "median": 0.0,
       "p10": 0.0,
-      "p90": 7.9,
-      "mean": 3.1,
+      "p90": 10.0,
+      "mean": 3.2,
       "clim_median": 0.0,
       "clim_p10": 0.0,
       "clim_p90": 13.4,
@@ -1053,7 +1053,7 @@
     "analogs": [
      {
       "label": "Easter Vac 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 42,
        "amber": 0,
@@ -1062,7 +1062,7 @@
      },
      {
       "label": "Easter Vac 2017",
-      "pct_normal_90d": 56,
+      "pct_normal_90d": 57,
       "days": {
        "green": 35,
        "amber": 0,
@@ -1071,16 +1071,16 @@
      },
      {
       "label": "Easter Vac 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
-       "green": 29,
-       "amber": 6,
+       "green": 30,
+       "amber": 5,
        "red": 0
       }
      },
      {
       "label": "Easter Vac 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 33,
        "amber": 2,
@@ -1089,7 +1089,7 @@
      },
      {
       "label": "Easter Vac 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
       "days": {
        "green": 31,
        "amber": 2,
@@ -1098,7 +1098,7 @@
      },
      {
       "label": "Easter Vac 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 27,
        "amber": 5,
@@ -1107,7 +1107,7 @@
      },
      {
       "label": "Easter Vac 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 20,
        "amber": 11,
@@ -1116,8 +1116,8 @@
      }
     ],
     "tercile_river_only": {
-     "lower": 0.35,
-     "higher": 0.3,
+     "lower": 0.33,
+     "higher": 0.32,
      "usual": 0.35
     }
    },
@@ -1143,7 +1143,7 @@
       "median": 63.0,
       "p10": 52.2,
       "p90": 63.0,
-      "mean": 60.2,
+      "mean": 60.1,
       "clim_median": 63.0,
       "clim_p10": 52.4,
       "clim_p90": 63.0,
@@ -1157,7 +1157,7 @@
       "so_far": 0,
       "median": 0.0,
       "p10": 0.0,
-      "p90": 7.2,
+      "p90": 7.4,
       "mean": 1.8,
       "clim_median": 0.0,
       "clim_p10": 0.0,
@@ -1172,7 +1172,7 @@
       "so_far": 0,
       "median": 0.0,
       "p10": 0.0,
-      "p90": 3.4,
+      "p90": 3.2,
       "mean": 1.1,
       "clim_median": 0.0,
       "clim_p10": 0.0,
@@ -1189,7 +1189,7 @@
     "analogs": [
      {
       "label": "Trinity 2011",
-      "pct_normal_90d": 52,
+      "pct_normal_90d": 51,
       "days": {
        "green": 63,
        "amber": 0,
@@ -1198,16 +1198,7 @@
      },
      {
       "label": "Trinity 2017",
-      "pct_normal_90d": 56,
-      "days": {
-       "green": 63,
-       "amber": 0,
-       "red": 0
-      }
-     },
-     {
-      "label": "Trinity 2006",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 57,
       "days": {
        "green": 63,
        "amber": 0,
@@ -1216,7 +1207,16 @@
      },
      {
       "label": "Trinity 2002",
-      "pct_normal_90d": 68,
+      "pct_normal_90d": 69,
+      "days": {
+       "green": 63,
+       "amber": 0,
+       "red": 0
+      }
+     },
+     {
+      "label": "Trinity 2006",
+      "pct_normal_90d": 69,
       "days": {
        "green": 63,
        "amber": 0,
@@ -1225,7 +1225,7 @@
      },
      {
       "label": "Trinity 1995",
-      "pct_normal_90d": 76,
+      "pct_normal_90d": 78,
       "days": {
        "green": 63,
        "amber": 0,
@@ -1234,7 +1234,7 @@
      },
      {
       "label": "Trinity 2016",
-      "pct_normal_90d": 61,
+      "pct_normal_90d": 62,
       "days": {
        "green": 60,
        "amber": 2,
@@ -1243,7 +1243,7 @@
      },
      {
       "label": "Trinity 1998",
-      "pct_normal_90d": 71,
+      "pct_normal_90d": 73,
       "days": {
        "green": 55,
        "amber": 5,
@@ -1301,109 +1301,109 @@
    ],
    "chance": {
     "green": [
-     0.708,
-     0.519,
-     0.345,
-     0.302,
-     0.37,
-     0.358,
-     0.307,
-     0.484,
-     0.49,
-     0.534,
+     0.74,
+     0.542,
+     0.395,
+     0.357,
+     0.429,
+     0.383,
+     0.339,
+     0.516,
+     0.507,
+     0.544,
      0.616,
-     0.57,
-     0.655,
-     0.66,
-     0.734,
-     0.762,
+     0.58,
+     0.662,
+     0.677,
      0.749,
+     0.766,
+     0.755,
      0.779,
-     0.833,
-     0.812,
+     0.835,
+     0.813,
      0.864,
      0.924,
-     0.969,
-     0.968,
+     0.97,
+     0.97,
      0.957,
      0.97,
      0.978,
-     0.992,
+     0.991,
      0.984,
      0.984,
      0.958,
-     0.988,
+     0.987,
      0.984,
      0.97,
      0.979,
      0.968
     ],
     "blue": [
-     0.199,
-     0.236,
-     0.248,
-     0.226,
-     0.188,
-     0.2,
-     0.344,
-     0.2,
-     0.198,
-     0.223,
-     0.192,
-     0.237,
-     0.199,
+     0.164,
+     0.222,
+     0.235,
+     0.215,
+     0.161,
+     0.233,
+     0.329,
+     0.184,
+     0.206,
      0.216,
-     0.165,
+     0.199,
+     0.234,
+     0.199,
+     0.21,
+     0.154,
+     0.102,
      0.106,
-     0.11,
-     0.084,
-     0.123,
-     0.117,
+     0.095,
+     0.122,
+     0.118,
      0.087,
      0.036,
+     0.029,
      0.03,
-     0.031,
      0.026,
      0.013,
-     0.022,
-     0.008,
+     0.021,
+     0.009,
      0.016,
      0.016,
      0.034,
-     0.012,
+     0.013,
      0.016,
      0.03,
      0.021,
      0.032
     ],
     "amber": [
-     0.035,
-     0.069,
+     0.034,
+     0.074,
      0.079,
-     0.064,
-     0.044,
-     0.102,
-     0.08,
-     0.053,
-     0.053,
-     0.031,
-     0.021,
+     0.058,
+     0.057,
+     0.081,
+     0.071,
+     0.055,
+     0.035,
+     0.035,
+     0.014,
      0.054,
-     0.045,
-     0.03,
-     0.037,
+     0.048,
+     0.028,
+     0.035,
      0.019,
-     0.015,
-     0.032,
+     0.019,
+     0.026,
      0.01,
      0.01,
-     0.011,
+     0.012,
      0.016,
      0.001,
-     0.001,
+     0.0,
      0.004,
      0.0,
-     0.0,
+     0.001,
      0.0,
      0.0,
      0.0,
@@ -1415,27 +1415,27 @@
      0.0
     ],
     "red": [
-     0.058,
-     0.176,
-     0.328,
-     0.408,
-     0.397,
-     0.34,
-     0.269,
-     0.263,
-     0.26,
-     0.212,
+     0.062,
+     0.162,
+     0.291,
+     0.37,
+     0.353,
+     0.303,
+     0.261,
+     0.245,
+     0.253,
+     0.205,
      0.171,
-     0.139,
-     0.1,
-     0.093,
-     0.065,
+     0.132,
+     0.09,
+     0.084,
+     0.063,
      0.113,
-     0.126,
-     0.104,
-     0.034,
-     0.061,
-     0.038,
+     0.119,
+     0.1,
+     0.032,
+     0.06,
+     0.037,
      0.024,
      0.0,
      0.0,
@@ -1469,7 +1469,7 @@
      0.459,
      0.558,
      0.628,
-     0.727,
+     0.732,
      0.736,
      0.771,
      0.784,
@@ -1507,7 +1507,7 @@
      0.268,
      0.234,
      0.208,
-     0.152,
+     0.147,
      0.13,
      0.082,
      0.078,
@@ -1649,30 +1649,30 @@
    ],
    "chance": {
     "green": [
-     0.839,
-     0.629,
-     0.436,
-     0.379,
-     0.469,
-     0.415,
-     0.469,
-     0.6,
-     0.597,
-     0.676,
-     0.72,
-     0.695,
-     0.786,
-     0.773,
-     0.833,
-     0.818,
-     0.812,
-     0.812,
-     0.905,
+     0.843,
+     0.656,
+     0.499,
+     0.43,
+     0.505,
+     0.443,
+     0.495,
+     0.609,
+     0.607,
+     0.677,
+     0.723,
+     0.702,
+     0.803,
+     0.79,
+     0.853,
+     0.829,
+     0.82,
+     0.831,
+     0.906,
      0.868,
-     0.923,
+     0.924,
      0.945,
      0.99,
-     0.993,
+     0.994,
      0.977,
      0.978,
      0.994,
@@ -1687,31 +1687,31 @@
      0.992
     ],
     "amber": [
-     0.117,
-     0.215,
-     0.275,
-     0.245,
-     0.183,
-     0.286,
-     0.278,
-     0.158,
-     0.155,
-     0.13,
-     0.119,
-     0.173,
-     0.132,
-     0.156,
-     0.106,
-     0.074,
-     0.069,
-     0.091,
-     0.062,
-     0.084,
+     0.112,
+     0.192,
+     0.243,
+     0.227,
+     0.169,
+     0.29,
+     0.27,
+     0.16,
+     0.151,
+     0.136,
+     0.12,
+     0.177,
+     0.118,
+     0.141,
+     0.087,
+     0.063,
+     0.063,
+     0.08,
+     0.061,
+     0.083,
      0.043,
      0.035,
      0.01,
-     0.007,
-     0.016,
+     0.006,
+     0.017,
      0.004,
      0.006,
      0.003,
@@ -1726,30 +1726,30 @@
     ],
     "red": [
      0.044,
-     0.156,
-     0.289,
-     0.377,
-     0.347,
-     0.299,
-     0.253,
+     0.152,
+     0.259,
+     0.342,
+     0.326,
+     0.267,
+     0.234,
+     0.231,
      0.242,
-     0.248,
-     0.194,
-     0.16,
-     0.132,
-     0.082,
-     0.071,
+     0.187,
+     0.157,
+     0.121,
+     0.079,
+     0.069,
      0.061,
      0.108,
-     0.119,
-     0.097,
-     0.033,
+     0.117,
+     0.089,
+     0.032,
      0.048,
-     0.034,
+     0.033,
      0.02,
      0.0,
      0.0,
-     0.006,
+     0.005,
      0.017,
      0.0,
      0.0,
@@ -1774,11 +1774,11 @@
      0.368,
      0.481,
      0.498,
-     0.571,
-     0.589,
+     0.576,
+     0.584,
      0.602,
      0.727,
-     0.74,
+     0.745,
      0.827,
      0.814,
      0.831,
@@ -1812,11 +1812,11 @@
      0.264,
      0.255,
      0.165,
-     0.126,
-     0.199,
+     0.121,
+     0.203,
      0.173,
      0.139,
-     0.165,
+     0.16,
      0.1,
      0.074,
      0.039,
@@ -1885,19 +1885,19 @@
   "year": 2027,
   "first_day": "2027-02-24",
   "last_day": "2027-02-27",
-  "days_away": 76,
-  "chance": 0.17,
-  "chance_state_only": 0.15,
+  "days_away": 75,
+  "chance": 0.15,
+  "chance_state_only": 0.12,
   "chance_clim": 0.24,
   "chance_record": 0.312,
   "trust": 0.8,
-  "chance_river_only": 0.17,
-  "flow_median": 21.0,
-  "flow_p10": 9.4,
-  "flow_p90": 50.4,
+  "chance_river_only": 0.15,
+  "flow_median": 20.7,
+  "flow_p10": 9.3,
+  "flow_p90": 49.4,
   "lead": "2-3 months",
   "skill": 0.108,
-  "chance_raw": 0.17
+  "chance_raw": 0.15
  },
  "seasonal": [
   {
@@ -2007,47 +2007,21 @@
   }
  ],
  "ec46_run": "2026-12-11",
- "forecast_weighting": {
-  "weeks": [
-   {
-    "from": "2026-12-22",
-    "forecast_mm": 21.4,
-    "normal_mm": 15.1,
-    "z": 0.42,
-    "skill": 0.3
-   },
-   {
-    "from": "2026-12-29",
-    "forecast_mm": 14.4,
-    "normal_mm": 13.3,
-    "z": 0.11,
-    "skill": 0.15
-   }
-  ],
-  "effective_years": 26.3,
-  "flattened": 1.0,
-  "top_years": [
-   2013,
-   1998,
-   2020,
-   1995,
-   2023
-  ]
- },
+ "forecast_weighting": null,
  "flow_forecast_weighting": {
-  "issued": "2026-12-11 21:00",
+  "issued": "2026-12-12 04:00",
   "loc": "godstow",
   "from": "2026-12-12",
   "to": "2026-12-21",
-  "mean_m": 0.275,
-  "sd_m": 0.12,
-  "effective_years": 27.1,
+  "mean_m": 0.259,
+  "sd_m": 0.125,
+  "effective_years": 28.8,
   "top_years": [
+   1995,
    2013,
    2014,
    2020,
-   1995,
-   2023
+   2015
   ]
  }
 }
