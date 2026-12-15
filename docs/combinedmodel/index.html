@@ -1031,7 +1031,7 @@
         Treat it as <strong>experimental</strong>. Checked on years it was not trained on, cards saying 80% or more came
         true about 9 times in 10, and 60&ndash;80% about 6 to 7 times in 10. Under each chart you can compare any recent
         forecast with what the river then did. The model cannot rise without rain, but it can overshoot after heavy rain
-        and still misses some weir changes. The summary sentence is written automatically from the average forecast.
+        and still misses some weir changes. The summary sentence is written automatically from the average forecast and its likely range.
 
         <h3>Data and updates</h3>
         River levels and rain from the Environment Agency; rain forecasts from ECMWF AIFS (51 members) via Open-Meteo.
@@ -1525,7 +1525,7 @@
   }
 
   /*
-   * Summary sentence V4 (preview page): one plain sentence about the whole window, led by the flag
+   * Summary sentence V4 (all pages): one plain sentence about the whole window, led by the flag
    * bands (Isis, Godstow): which band it stays in or moves into and roughly when, the overall shape,
    * the rain behind a rise, and "though this is uncertain" when the likely range is wide. No numbers
    * except a peak level at Wallingford, which has no bands.
@@ -1694,8 +1694,7 @@
   }
 
   function summariseForecast(loc) {
-    if (ON_PREVIEW_PAGE) return summariseForecastV4(loc);     // trial on /preview (Dec 2026)
-    return SUMMARY_VERSION === 1 ? summariseForecastV1(loc) : summariseForecastV2(loc);
+    return summariseForecastV4(loc);     // all pages since 15 Dec 2026 (V1/V2 kept above, unused)
   }
 
   /*
