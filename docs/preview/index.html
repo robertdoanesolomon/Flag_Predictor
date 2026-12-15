@@ -1525,31 +1525,30 @@
   }
 
   /*
-   * Summary sentence V3 (preview page): what the average forecast does, when and to what level, why
-   * (the rain), and the chart's likely range (10-90%, rain spread + model error, ensemble.total) at the
-   * first turn, instead of a certainty word from the rain spread alone.
-   *  sig: a turn counts once the average forecast has moved back by this much (m)
+   * Summary sentence V4 (preview page): one plain sentence about the whole window, led by the flag
+   * bands (Isis, Godstow): which band it stays in or moves into and roughly when, the overall shape,
+   * the rain behind a rise, and "though this is uncertain" when the likely range is wide. No numbers
+   * except a peak level at Wallingford, which has no bands.
+   *  sig: a turn counts once the average forecast has come back by this much (m)
    *  small/big: "a little" below small, "sharply" above big (m)
+   *  wide: likely range (10-90%) at the key time wider than this -> "though this is uncertain" (m)
    */
-  const SUMMARY_V3 = {
-    isis:        { sig: 0.03, small: 0.06, big: 0.20 },
-    godstow:     { sig: 0.04, small: 0.08, big: 0.25 },
-    wallingford: { sig: 0.06, small: 0.12, big: 0.40 },
+  const SUMMARY_V4 = {
+    isis:        { sig: 0.04, small: 0.06, big: 0.20, wide: 0.25 },
+    godstow:     { sig: 0.05, small: 0.08, big: 0.25, wide: 0.35 },
+    wallingford: { sig: 0.07, small: 0.12, big: 0.40, wide: 0.50 },
   };
   const UK_DAY_KEY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
-  const UK_HOUR_V3 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' });
-  const UK_WEEKDAY_V3 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long' });
-  const UK_SHORT_V3 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
+  const UK_HOUR_V4 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' });
+  const UK_WEEKDAY_V4 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long' });
+  const UK_SHORT_V4 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
 
-  function summariseForecastV3(loc, nowMs) {
-    const r = summaryV3Parts(loc, nowMs);
-    return r && r.text;
-  }
-  function summaryV3Parts(loc, nowMs) {
+  function summariseForecastV4(loc, nowMs) {
     const e = loc.ensemble;
     const times = e && e.times, mean = e && e.mean;
     if (!times || !mean || times.length < 3) return null;
-    const cfg = SUMMARY_V3[(loc.key || 'isis').toLowerCase()] || SUMMARY_V3.isis;
+    const key = (loc.key || 'isis').toLowerCase();
+    const cfg = SUMMARY_V4[key] || SUMMARY_V4.isis;
     const tot = e.total && e.total.p10 && e.total.p90 ? e.total : (e.p10 && e.p90 ? { p10: e.p10, p90: e.p90 } : null);
     const rf = loc.rainfall_forecast;
 
@@ -1567,8 +1566,45 @@
     if (idxs.length < 3) return null;
     const startIdx = idxs[0], endIdx = idxs[idxs.length - 1];
     const startVal = mean[startIdx];
+    const ms = (i) => parseUtc(times[i]).getTime();
 
-    // Turning points of the average forecast (zigzag: a turn counts once it has come back by sig).
+    // Days, in words.
+    const now = nowMs != null ? nowMs : Date.now();
+    const dayKey = (t) => UK_DAY_KEY.format(new Date(t));
+    const dayDiff = (t) => Math.round((Date.parse(dayKey(t)) - Date.parse(dayKey(now))) / ONE_DAY_MS);
+    function day(i) {
+      const t = ms(i), d = dayDiff(t), h = +UK_HOUR_V4.format(new Date(t));
+      if (d <= 0) return h >= 17 ? 'this evening' : 'today';
+      if (d === 1) return 'tomorrow';
+      if (d <= 6) return UK_WEEKDAY_V4.format(new Date(t));
+      return UK_SHORT_V4.format(new Date(t));
+    }
+    const near = (i) => dayDiff(ms(i)) <= 1;
+    const by = (i) => `${near(i) ? 'by' : 'around'} ${day(i)}`;
+    const days = Math.max(1, Math.round((ms(endIdx) - ms(startIdx)) / ONE_DAY_MS));
+
+    // Flag bands (Isis, Godstow): the band of the average forecast each hour, ignoring visits under 6 h.
+    const bands = (key === 'isis' || key === 'godstow') && loc.thresholds
+      ? Object.entries(loc.thresholds).filter(([, r]) => r[1] > r[0]) : [];
+    const bandOf = (v) => { const b = bands.find(([, r]) => v >= r[0] && v < r[1]); return b ? b[0] : null; };
+    const label = (b) => `${FLAG_LABELS[b] || b} band`;
+    const order = bands.map(([b]) => b);                       // low to high
+    const runs = [];
+    if (bands.length) {
+      for (const i of idxs) {
+        const b = bandOf(mean[i]);
+        if (runs.length && runs[runs.length - 1].b === b) runs[runs.length - 1].end = i;
+        else runs.push({ b, start: i, end: i });
+      }
+      for (let k = 1; k < runs.length - 1; k++) {               // drop brief visits
+        if (runs[k].end - runs[k].start < 6) { runs[k - 1].end = runs[k].end; runs.splice(k, 1); k--; }
+      }
+      for (let k = 1; k < runs.length; k++) {                   // merge neighbours left the same
+        if (runs[k].b === runs[k - 1].b) { runs[k - 1].end = runs[k].end; runs.splice(k, 1); k--; }
+      }
+    }
+
+    // Shape: turning points of the average forecast (zigzag), at most two legs described.
     const pivots = [];
     let dir = 0, hi = { i: startIdx, v: startVal }, lo = { i: startIdx, v: startVal }, cand = null;
     for (const i of idxs) {
@@ -1585,93 +1621,80 @@
     }
     if (cand) pivots.push({ ...cand, dir });
 
-    // Words for times, levels and bands.
-    const now = nowMs != null ? nowMs : Date.now();
-    const dayKey = (ms) => UK_DAY_KEY.format(new Date(ms));
-    const dayDiff = (ms) => Math.round((Date.parse(dayKey(ms)) - Date.parse(dayKey(now))) / ONE_DAY_MS);
-    function when(i) {
-      const ms = parseUtc(times[i]).getTime();
-      const d = dayDiff(ms), h = +UK_HOUR_V3.format(new Date(ms));
-      const part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 22 ? 'evening' : 'night';
-      if (d <= 0) return part === 'night' ? (h < 5 ? 'early this morning' : 'tonight') : part === 'morning' ? 'this morning' : `this ${part}`;
-      if (d === 1) return part === 'night' && h < 5 ? 'tonight' : part === 'night' ? 'tomorrow night' : `tomorrow ${part}`;
-      if (d <= 6) return UK_WEEKDAY_V3.format(new Date(ms));
-      return UK_SHORT_V3.format(new Date(ms));
-    }
-    const m = (v) => `${v <= -0.005 ? '−' : ''}${Math.abs(v).toFixed(2)}\u00a0m`;
-    const bands = (loc.key === 'isis' || loc.key === 'godstow') && loc.thresholds
-      ? Object.entries(loc.thresholds).filter(([, r]) => r[1] > r[0]) : [];
-    const band = (v) => { const b = bands.find(([, r]) => v >= r[0] && v < r[1]); return b ? b[0] : null; };
-    const startBand = band(loc.current && typeof loc.current.differential === 'number' ? loc.current.differential : startVal);
-    const bandNote = (v) => { const b = band(v); return b && b !== startBand ? ` (${FLAG_LABELS[b] || b} band)` : ''; };
-
-    // Rain on the forecast days (UK dates), mean of the members.
+    // Rain behind a rise: the forecast rain from two days before it starts to its peak.
     const rainDays = rf && rf.dates && rf.mean ? rf.dates.map((d, k) => ({ day: d.slice(0, 10), mm: rf.mean[k] || 0 })) : [];
-    const rainBetween = (i0, i1, before) => {
-      const a = dayKey(parseUtc(times[i0]).getTime() - before * ONE_DAY_MS), b = dayKey(parseUtc(times[i1]).getTime());
-      return rainDays.filter((r) => r.day >= a && r.day <= b);
-    };
-    const dayWord = (day) => when(Math.min(endIdx, Math.max(startIdx, idxs.find((i) => dayKey(parseUtc(times[i]).getTime()) === day && +UK_HOUR_V3.format(parseUtc(times[i])) >= 12) ?? startIdx)))
-      .replace(/^(this|tomorrow) (morning|afternoon|evening|night)$/, (s, a) => (a === 'this' ? 'today' : 'tomorrow'));
-    function rainClause(i0, i1, rising) {
-      const span = rainBetween(i0, i1, rising ? 2 : 0);
+    function rainFor(i0, i1) {
+      if (!rainDays.length) return '';
+      const a = dayKey(ms(i0) - 2 * ONE_DAY_MS), b = dayKey(ms(i1));
+      const span = rainDays.filter((r) => r.day >= a && r.day <= b);
       const total = span.reduce((s, r) => s + r.mm, 0);
-      if (!span.length) return '';
-      if (!rising) return total < 3 ? ' with little rain forecast' : '';
       if (total < 3) return '';
-      const wettest = span.reduce((a, r) => (r.mm > a.mm ? r : a), span[0]);
-      const first = span.find((r) => r.mm >= 1) || wettest;
-      const where = wettest.mm >= 0.6 * total ? `, mostly ${dayWord(wettest.day)}` : first.day > dayKey(now) ? ` from ${dayWord(first.day)}` : '';
-      return ` with about ${Math.round(total)} mm of rain forecast${where}`;
+      const amount = total >= 25 ? 'heavy rain' : total >= 10 ? 'rain' : 'some rain';
+      const wettest = span.reduce((x, r) => (r.mm > x.mm ? r : x), span[0]);
+      const wi = idxs.find((i) => dayKey(ms(i)) === wettest.day && +UK_HOUR_V4.format(new Date(ms(i))) >= 12);
+      const when = wettest.mm >= 0.5 * total && wi != null ? ` ${/^[A-Z]/.test(day(wi)) ? 'on ' : ''}${day(wi)}` : '';
+      return `${amount}${when}`;
     }
+    const totalRain = (i0, i1) => rainDays.filter((r) => r.day >= dayKey(ms(i0)) && r.day <= dayKey(ms(i1))).reduce((s, r) => s + r.mm, 0);
 
-    // The sentence: up to two legs, then "again" for any more.
+    // The main movement (biggest leg), and the one after it if that is also sizeable.
+    const legList = [];
+    { let from = { i: startIdx, v: startVal };
+      for (const p of pivots) { legList.push({ from, to: p, a: Math.abs(p.v - from.v), dir: p.dir }); from = p; } }
+    function legWords(L, withUntil) {
+      const how = L.a < cfg.small ? ' a little' : L.a > cfg.big ? ' sharply' : '';
+      let s = `${L.dir > 0 ? 'rising' : 'falling'}${how}`;
+      const level = key === 'wallingford' && L.dir > 0 && L.a >= cfg.small;
+      if (level) s += ` to about ${L.to.v.toFixed(2)}\u00a0m`;
+      if (withUntil && L.to.i < endIdx - 24) s += level ? ` ${by(L.to.i)}` : ` until ${by(L.to.i).replace(/^by /, '')}`;
+      if (L.dir > 0) { const r = rainFor(L.from.i, L.to.i); if (r) s += ` with ${r}`; }
+      return s;
+    }
+    function shape() {
+      if (!legList.length) return '';
+      const k = legList.reduce((m, L, j) => (L.a > legList[m].a ? j : m), 0);
+      const main = legList[k], next = legList[k + 1];
+      let s = legWords(main, true);
+      if (next && next.a >= cfg.small) s += `, then ${next.dir > 0 ? 'rising' : 'falling'}${next.a > cfg.big ? ' sharply' : ''}`;
+      return s;
+    }
+    const quiet = rainDays.length > 0 && totalRain(startIdx, endIdx) < 3;
+
     let text;
-    let keyIdx;
-    if (!pivots.length) {
-      const days = Math.max(1, Math.round((parseUtc(times[endIdx]) - parseUtc(times[startIdx])) / ONE_DAY_MS));
-      text = `The differential should <strong>stay about the same, around ${m(startVal)}</strong>, for the next ${days} days${rainClause(startIdx, endIdx, false) ? ', with little rain forecast' : ''}.`;
-      keyIdx = idxs.find((i) => i - startIdx >= 72) ?? endIdx;   // flat: three days ahead
-    } else {
-      const legs = [];
-      let from = { i: startIdx, v: startVal };
-      for (const p of pivots.slice(0, 2)) {
-        const a = Math.abs(p.v - from.v);
-        const verb = p.dir > 0 ? 'rise' : 'fall';
-        const how = a < cfg.small ? ' a little' : a > cfg.big ? ' sharply' : '';
-        const back = legs.length && p.dir > 0 ? '' : legs.length ? ' back' : '';
-        let leg = `<strong>${verb}${back}${how} to about ${m(p.v)}${bandNote(p.v)}`;
-        // Turns two or more days out: "around" (in the archive the turning day was off by ~2 days, median).
-        const isEnd = p.i >= endIdx - 12;
-        leg += `${isEnd || dayDiff(parseUtc(times[p.i]).getTime()) <= 1 ? ' by ' : ' around '}${when(p.i)}</strong>`;
-        const rain = rainClause(from.i, p.i, p.dir > 0);
-        const still = p.i >= endIdx - 12 && pivots.length <= 2 && p === pivots[pivots.length - 1];
-        leg += still ? `${rain ? ',' + rain + ',' : ''} and may still be ${p.dir > 0 ? 'rising' : 'falling'} then` : rain;
-        legs.push(leg);
-        from = p;
+    const sh = shape();
+    const named = runs.length && runs.every((r) => r.b);
+    if (named && runs.length === 1) {
+      text = `Staying in the ${label(runs[0].b)} for the next ${days} days, ${sh || `with little change${quiet ? ' and little rain' : ''}`}`;
+    } else if (named) {
+      // Lead with the furthest band reached (highest if it first goes up, lowest if down).
+      const up = order.indexOf(runs[1].b) > order.indexOf(runs[0].b);
+      const rank = (r) => order.indexOf(r.b) * (up ? 1 : -1);
+      const ext = runs.slice(1).reduce((m, r) => (rank(r) > rank(m) ? r : m), runs[1]);
+      text = `${up ? 'Rising into' : 'Falling into'} the ${label(ext.b)} ${by(ext.start)}`;
+      if (up) { const r = rainFor(startIdx, ext.start); if (r) text += ` with ${r}`; }
+      const after = runs.slice(runs.indexOf(ext) + 1);
+      if (after.length) {
+        const fin = after[after.length - 1];
+        const back = after.find((r) => r.b === runs[0].b) || fin;
+        text += back.b === runs[0].b
+          ? `, then back to ${FLAG_LABELS[back.b] || back.b} ${by(back.start)}`
+          : `, then ${up ? 'easing' : 'rising'} back to ${FLAG_LABELS[fin.b] || fin.b} ${by(fin.start)}`;
+      } else if (ext.end === endIdx && pivots.length && pivots[pivots.length - 1].i >= endIdx - 24) {
+        text += `, and still ${up ? 'rising' : 'falling'} on ${day(endIdx)}`;
       }
-      if (pivots.length > 2) legs.push(`${pivots[2].dir > 0 ? 'rise' : 'fall'} again`);
-      else if (pivots[pivots.length - 1].i < endIdx - 36) legs.push(`level off`);
-      text = `The differential is forecast to ${legs[0]}` + (legs.length > 1 ? `, then ${legs.slice(1).join(', then ')}` : '') + '.';
-      const p0 = pivots[0];
-      keyIdx = p0.i - startIdx >= 6 ? p0.i : (idxs.find((i) => i - startIdx >= 24) ?? endIdx);
+    } else {
+      const s2 = sh || `little change over the next ${days} days${quiet ? ', with little rain' : ''}`;
+      text = s2.charAt(0).toUpperCase() + s2.slice(1);
     }
 
-    // Likely range at the key time.
-    if (tot && tot.p10[keyIdx] != null && tot.p90[keyIdx] != null) {
-      const lo10 = tot.p10[keyIdx], hi90 = tot.p90[keyIdx];
-      // The chart's "Likely range" (10-90%). Not given as "8 in 10": live, the river was inside it about
-      // half the time at the turning points (Oct-Dec 2026), and much less often at Wallingford.
-      const w = when(keyIdx), on = /^[A-Z]/.test(w) ? 'on ' : '';
-      text += hi90 - lo10 < 0.02
-        ? ` Likely range ${on}${w}: within a centimetre or so of ${m(mean[keyIdx])}.`
-        : ` Likely range ${on}${w}: ${m(lo10).replace('\u00a0m', '')} to ${m(hi90)}.`;
-    }
-    return { text, keyIdx, pivots, lo: tot && tot.p10[keyIdx], hi: tot && tot.p90[keyIdx] };
+    // Uncertain? The likely range at the first turn (or three days ahead) is wide.
+    const keyIdx = pivots.length && pivots[0].i - startIdx >= 6 ? pivots[0].i : (idxs.find((i) => i - startIdx >= 72) ?? endIdx);
+    if (tot && tot.p90[keyIdx] - tot.p10[keyIdx] > cfg.wide) text += ', though this is uncertain';
+    return text + '.';
   }
 
   function summariseForecast(loc) {
-    if (ON_PREVIEW_PAGE) return summariseForecastV3(loc);     // trial on /preview (Dec 2026)
+    if (ON_PREVIEW_PAGE) return summariseForecastV4(loc);     // trial on /preview (Dec 2026)
     return SUMMARY_VERSION === 1 ? summariseForecastV1(loc) : summariseForecastV2(loc);
   }
 
