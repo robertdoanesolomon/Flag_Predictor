@@ -95,3 +95,6 @@ data/recent_rainfall/
 data/hourly/
 data/era5/
 logs/
+
+# Flow-network training downloads (train_flow_network.py fetch)
+data/flow_network/

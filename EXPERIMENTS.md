@@ -1512,3 +1512,115 @@ Evidence at the time:
   Jan 2026 with the +4.5 cm offset -2 to -11%; rises since May 2025 (few events) 19-40% better at 1-7 days.
   Promoted on Rob's call; never run live before, so watch its 7-10 day forecasts this winter.
 To go back: `MAIN_MODEL = {}`.
+
+# December 2026: start from measured flows (`hybrid_flow`)
+
+Branch `flow-network`. Not on the main page. Code: `models/flow_network.py`, `models/flow_inputs.py`,
+`prediction/flow_live.py`, `train_flow_network.py`, `compare_flow_network.py`, `tests/test_flow_network.py`.
+
+## How accurate the live forecasts were (27 Sep – 21 Dec 2026)
+Every archived forecast against the river, all ten days (Isis without its gauge outage, 13 Oct – 4 Nov):
+
+| | Forecasts | Mean error | Bias | "No change" error | Forecast rises (10 cm+ in 7 days) that were too high |
+|---|---|---|---|---|---|
+| Isis | 251 | 5.2 cm | +4.3 | 3.7 | 88% |
+| Godstow | 341 | 5.9 cm | +4.7 | 5.1 | 80% |
+| Wallingford | 341 | 9.8 cm | +9.2 | 7.3 | 86% |
+
+- Over a mostly low autumn the forecasts did worse than "no change", at every stretch.
+- `hybrid_srh` since 30 Nov: error 8.4 / 9.0 / 13.4 cm, bias +8.1 / +9.0 / +13.3 (85 forecasts, two
+  rises). On the same starts and rain the model before it, `hybrid_c1_ps`, would have been worse: +19% [−9, +36] / +32% [+13, +45] /
+  +8% [−3, +28].
+- **It was mostly the river model, not the rain.** Rerun with the rain that fell, `hybrid_srh`'s bias since 18 Oct goes from
+  +4.9 / +4.6 / +9.6 to +4.4 / +4.1 / +9.4 cm. The ensemble-mean rain was about right overall (26 mm forecast in ten days,
+  28 mm fell); since 30 Nov it was 20–35% too wet for the first week.
+- **The rise of 17–21 Dec is the exception: there it was mostly the rain.** Forecasts made 4–9 days before had 28 mm; 22 mm fell.
+
+  | 21 Dec, 18:00 UTC | River | `hybrid_srh`, forecast rain | with the rain that fell | Mix, forecast rain | with the rain that fell |
+  |---|---|---|---|---|---|
+  | Isis | 12 cm | 46 | 26 | 38 | 21 |
+  | Godstow | 30 cm | 66 | 41 | 62 | 39 |
+  | Wallingford | 32 cm | 87 | 52 | 82 | 48 |
+
+## Why, and the design
+The per-stretch hybrids turn D(t0) into a flow through the rating curve. While the weirs hold the river, D says nothing
+about flow, and when a gauge datum moves the starting flow moves with it. The flow network starts from measured flows:
+
+- **Five tributaries** (Thames to Farmoor, Evenlode, Cherwell, Ock, Thame), each with its own gauges and stores, each starting
+  at its own flow. A reach store carries them to the stretch. One model for all three stretches; each is fed only by rain upstream.
+- **Trained on flow back to 2001** as well as the differential from 2017.
+- **The flow-to-differential curve updates itself**: a learned curve mixed with where the river has sat at each flow over the last
+  60 days. On the held-out years this cut the error of that step by 4 / 9 / 26% at 7 days (Isis / Godstow / Wallingford); it also follows the Isis datum shift with no offset.
+- **Why flows help**: isotonic fit of D on flow, cross-validated: Wallingford 7.2 cm on Farmoor, 3.3 on Sutton Courtenay + Thame;
+  Isis 5.4 on Farmoor, 4.5 with the Cherwell.
+- **Rules**: starts at the reading; more forecast rain never lowers it (exact, tested). The differential may drift to the curve in dry
+  weather. Share of forecasts that climb over 1 cm in dry hours, mix against `hybrid_srh`: held-out years 0.1 / 1.4 / 0.9% against
+  0.5 / 1.6 / 0.9%; 2026 0.8 / 0.3 / **27%** against 0.5 / 2.3 / 13%. Wallingford's are mostly 1-3 cm (over 3 cm: 4.1% against 4.3%), May to
+  mid-August. The river itself climbs over 1 cm in dry weather there in 61% of the same windows (the weirs).
+- `hybrid_flow` = half flow network (5 copies), half `hybrid_srh26`: `hybrid_srh`'s own recipe trained again on starts to 10 Dec 2026
+  (5 copies, `train_flow_network.py retrain-main`; the Isis with its +4.5 cm input offset from Apr 2025, as it runs live).
+
+Only gauges with a live feed are inputs: every EA qualified flow stopped on 15 Nov 2026.
+
+## Protocol
+Design choices used 2023 and Nov 2024 – Jan 2026 only (about 30 variants, one copy each; trained on 2001 – Oct 2024 without 2023).
+Design, five copies and the 50/50 mix were then frozen, trained to 9 Jan 2026, and scored **once** on 2026. Both models got the same
+corrected rain, and `hybrid_srh` its live +4.5 cm Isis offset from Apr 2025.
+
+## Results: mix against `hybrid_srh`, mean error over ten days (90% range, resampling weeks)
+| | Isis | Godstow | Wallingford |
+|---|---|---|---|
+| 2023 + Nov 2024 – Jan 2026, rain that fell | 3.72 → 3.07 cm, −18% [−21, −14] | 4.28 → 4.02, −6% [−10, −2] | 5.65 → 4.95, −12% [−16, −9] |
+| Nov 2024 – Jan 2026, IFS forecast rain | 3.68 → 3.38, −8% [−12, −5] | 5.51 → 5.13, −7% [−11, −4] | 6.86 → 6.58, −4% [−8, −1] |
+| **2026 (unseen), rain that fell** | 2.56 → 2.09, −19% [−23, −14] | 2.86 → 2.36, −18% [−23, −11] | 4.99 → 4.73, −5% [−10, +1] |
+| of which 20 Jan – 30 Apr (high water) | −22% [−29, −15] | −17% [−20, −12] | −18% [−27, −8] |
+| **18 Oct – 21 Dec 2026 live slots, forecast rain** | 6.0 → 4.8, −20% [−22, −16] | 6.5 → 5.6, −14% [−19, −9] | 10.4 → 8.9, −15% [−18, −11] |
+
+- **Rises of 30 cm+** (held-out years): peak error 10.4 → 8.7 / 10.1 → 9.3 / 13.4 → 13.5 cm. High water (top fifth of levels):
+  7.6 → 6.2 / 5.7 → 5.5 / 9.9 → 8.6 cm.
+- **This autumn it is still too high**: bias +3.7 / +3.6 / +7.9 cm with forecast rain. Of the 10 cm+ rises it forecast, 79 / 64 / 74%
+  were too high, and 3 / 2 / 14% never came (`hybrid_srh`: 90 / 67 / 80% and 12 / 5 / 26%).
+
+## Retraining on the newer data (scored on 2026 after the frozen test above)
+`hybrid_srh`'s recipe with starts to 9 Jan 2026 instead of Oct 2024. No options were tried, except that the Isis was run with and without
+the live input offset (+3% and +6%); it is kept with it because the live run adds it. One copy for the Isis, two for the others, against the
+live five. All 2026, rain that fell:
+
+| | Isis | Godstow | Wallingford |
+|---|---|---|---|
+| Retrained `hybrid_srh` alone | +3% [−2, +8] | −13% [−21, −3] | −10% [−15, −5] |
+| Mix, old `hybrid_srh` half (the frozen test) | −18% [−22, −14] | −18% [−23, −11] | −5% [−10, +1] |
+| **Mix, retrained half** | 2.58 → 2.15 cm, −17% [−22, −12] | 2.86 → 2.19, −23% [−32, −12] | 4.99 → 4.47, −11% [−17, −3] |
+| Mix, retrained half, 18 Oct – 21 Dec live slots, forecast rain | −15% [−24, −9] | −19% [−28, −11] | −20% [−27, −15] |
+
+- Bias in the live slots goes from +4.9 / +4.6 / +9.6 cm (`hybrid_srh`) to +4.0 / +3.2 / +6.9.
+- Rises of 20 cm+ in 2026, error in the 7-day peak: Godstow 10.2 → 10.2 cm (51 starts, 6 weeks), Wallingford 11.3 → 7.4 (97 starts, 9 weeks).
+- Godstow's one 30 cm+ rise (peak 4 Dec, 9 starts on 27–29 Nov): over-forecast by 20 cm with the rain that fell, against 9 for `hybrid_srh`.
+
+## Checks
+- `flow_live.py`, given 45 days of data and the stored state, gives the study code's forecast to 0.0 cm; a full run on the 21 Dec 18:00 slot's
+  archived rain works for all three stretches (likely range, step layer, flag outlook). Not yet run in CI with live rain.
+  The retrained half was rechecked the same way after it was added: 0.0 cm.
+- The saved copies of both halves are trained on starts to 10 Dec 2026, so no past period can test those exact weights; the tests above are
+  of copies trained to 9 Jan 2026.
+- Mean errors and the 2026 scores were recomputed from the raw files with separate code. All 135 tests pass.
+
+## Known weaknesses
+- **Wallingford at summer low water** is worse: May – Sep 2026 error 3.2 → 3.9 cm (+22%; +20% with the retrained half). The river was moved about 15 cm by the weirs
+  in dry weather at the end of July; the network drifts back to its curve over about four days. Not fixed, because the only evidence
+  is from the test year.
+- **Godstow's one 30 cm+ rise of 2026** was over-forecast by more than `hybrid_srh` did (above). One event, so watch the next.
+- **The network alone** beat the mix on the Isis and Godstow through 2026, but not in the held-out years. Kept at 50/50; the archive
+  (`docs/archive/trial_flow`) will show.
+- The step layer and official-flag model were fitted to the old hybrid's forecasts and are not refitted.
+
+## Data faults found
+- **Grimsbury rain** read 627 mm in Nov 2024 and 410 mm in Dec, 6–9x its neighbours. `gauge_qc` only catches gauges that read low.
+  `flow_network.drop_over_reading` catches these; the main model does not use it yet.
+- **Cassington flow** (Evenlode) is wrong from Dec 2022 to Feb 2024; left out of training.
+- **Isis, 29 Apr – 7 May and 28 Nov 2026**: single-reading spikes to 0.36–0.38 m.
+
+## Tried, no gain (one copy each, against the frozen set-up)
+Upstream levels and soil moisture as extra inputs (worse by 2–3 points: they start in 2018, so they are blank for most of the training
+record); no season input; fewer rain windows; 32, 64 or 256 hidden units instead of 128; more dropout or weight decay; 24 epochs
+instead of 14; flow-loss weight 0.01–0.5.

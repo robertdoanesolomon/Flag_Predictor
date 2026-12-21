@@ -32,7 +32,9 @@ import pandas as pd
 
 SLOT_HOURS = 6
 TRIAL_SUBDIR = 'trial'
-TRIAL_PREFIX = 'hybrid_s'   # trial variants (hybrid_sr, hybrid_srh, hybrid_su, hybrid_shared); see hybrid_live.VARIANTS
+FLOW_SUBDIR = 'trial_flow'     # hybrid_flow on /preview
+# trial variants (hybrid_sr, hybrid_srh, hybrid_su, hybrid_shared, hybrid_flow); see hybrid_live.VARIANTS
+TRIAL_PREFIX = ('hybrid_s', 'hybrid_flow')
 NOW_LOOKBACK_DAYS = 10
 ARCHIVE_VERSION = 1
 
@@ -335,7 +337,7 @@ def fill_gaps_from_git(docs_dir: Path, repo_root: Path, now: Optional[pd.Timesta
             p.setdefault('model', default_model)
         issued = pd.Timestamp(bundle.get('generated_at', slot))
         if trial:
-            payloads = trial_payloads(payloads)
+            payloads = trial_payloads(payloads, trial_subdir)
             if not payloads:
                 continue
             label = '+'.join(sorted({p['model'] for p in payloads.values()})) + ' (from git history)'
@@ -368,9 +370,11 @@ def update_archive(docs_dir: Path, payloads: Dict[str, dict], model: str,
     return {'slot': slot, 'wrote_issue': wrote, 'raw': str(raw) if raw else None}
 
 
-def trial_payloads(payloads: Dict[str, dict]) -> Dict[str, dict]:
-    """The locations of a preview bundle that ran a trial model (the rest show the main model)."""
-    return {loc: p for loc, p in payloads.items() if str(p.get('model', '')).startswith(TRIAL_PREFIX)}
+def trial_payloads(payloads: Dict[str, dict], subdir: str = TRIAL_SUBDIR) -> Dict[str, dict]:
+    """The locations of a preview bundle that ran a trial model (the rest show the main model). FLOW_SUBDIR
+    holds hybrid_flow only, so back-filling it from git never picks up the trials /preview showed before."""
+    prefix = 'hybrid_flow' if subdir == FLOW_SUBDIR else TRIAL_PREFIX
+    return {loc: p for loc, p in payloads.items() if str(p.get('model', '')).startswith(prefix)}
 
 
 def update_trial_archive(docs_dir: Path, payloads: Dict[str, dict], now: Optional[pd.Timestamp] = None,
@@ -379,7 +383,7 @@ def update_trial_archive(docs_dir: Path, payloads: Dict[str, dict], now: Optiona
     'trial' for /preview, 'trial_preview2' for /combinedmodel (formerly /preview2)."""
     archive_dir = Path(docs_dir) / 'archive' / subdir
     now = pd.Timestamp.utcnow() if now is None else pd.Timestamp(now)
-    payloads = trial_payloads(payloads)
+    payloads = trial_payloads(payloads, subdir)
     slot = slot_id(now)
     wrote = False
     if payloads:

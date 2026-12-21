@@ -1756,7 +1756,7 @@ def main(argv: list[str] | None = None) -> None:
     TRIAL_PAGES.clear()
     if preview_dir is not None and PREVIEW_MODEL:
         TRIAL_PAGES.append({"model": PREVIEW_MODEL, "dir": preview_dir, "payloads": PREVIEW_ONLY_PAYLOADS,
-                            "archive": "trial"})
+                            "archive": "trial_flow" if PREVIEW_MODEL == "hybrid_flow" else "trial"})
     if preview2_dir is not None and args.preview2_model:
         TRIAL_PAGES.append({"model": args.preview2_model, "dir": preview2_dir, "payloads": {},
                             "archive": "trial_preview2"})

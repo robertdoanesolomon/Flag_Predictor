@@ -57,6 +57,12 @@ VARIANTS: dict = {
     # One catchment model for all three stretches (models/shared_catchment.py, prediction/shared_live.py).
     # Needs every stretch's live frame, so generate_all_location_figures runs it after the main forecasts.
     'hybrid_shared': {'names': ['hybrid_shared'] + [f'hybrid_shared_s{i}' for i in range(1, 5)], 'joint': True},
+    # hybrid_srh trained again on forecast starts to 10 Dec 2026 (train_flow_network.py retrain-main). The Isis
+    # copies were trained with the main page's input offset from Apr 2025 on, so they need it live too.
+    'hybrid_srh26': {'names': ['hybrid_srh26'] + [f'hybrid_srh26_s{i}' for i in range(1, 5)]},
+    # The flow-network model (models/flow_network.py, starts from measured flows) averaged 50/50 with
+    # hybrid_srh26 (prediction/flow_live.py). Runs after the main forecasts, like hybrid_shared.
+    'hybrid_flow': {'names': [f'flow_net_s{i}' for i in range(5)], 'joint': True, 'prefix': ''},
 }
 # The model on the main page, per stretch: a VARIANTS key, or missing for the deployed hybrid (MODEL_TAG).
 # hybrid_srh (measured soil moisture + 9 upstream gauges) on all three from 30 Nov 2026: EXPERIMENTS.md
@@ -90,7 +96,7 @@ def variant_available(variant: str, location: str, models_dir: Optional[Path] = 
     if v and v.get('locations') and location not in v['locations']:
         return False
     if v and v.get('joint'):
-        return any((models_dir / f'shared_{n}.pt').exists() for n in v['names'])
+        return any((models_dir / f"{v.get('prefix', 'shared_')}{n}.pt").exists() for n in v['names'])
     if v and v.get('input_offset'):
         from ..config import model_input_offset
         if not model_input_offset(location):
@@ -672,9 +678,11 @@ def forecast_with_uncertainty(
     main_variant = MAIN_MODEL.get(location) if (variant is None and main_model) else None
     if main_variant:
         try:
-            return forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
+            live = forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
                                              with_previous, start_sd, variant=main_variant,
                                              offset=input_offset(location, None))
+            _cache.setdefault('main_live', {})[location] = live      # hybrid_flow uses its rain members
+            return live
         except Exception as exc:
             print(f"\n[WARNING] main model {main_variant} failed for {location} "
                   f"({type(exc).__name__}: {exc}); using {MODEL_TAG}")
@@ -799,6 +807,9 @@ def forecast_with_uncertainty(
 def _joint_forecast(location: str, frame: pd.DataFrame, project_root: Path, n_members: int, models_dir: Path,
                     start_sd: float, variant: str) -> LiveForecast:
     """forecast_with_uncertainty for the shared catchment model (errors propagate, as for other trials)."""
+    if variant == 'hybrid_flow':
+        return _flow_forecast(location, merged_frame=frame, project_root=project_root, n_members=n_members,
+                              models_dir=models_dir, start_sd=start_sd)
     from . import shared_live
     forecast = _to_utc(rain_forecast(n_members))
     members_df, rain_df, state, phys, names = shared_live.forecast(
@@ -832,6 +843,65 @@ def _joint_forecast(location: str, frame: pd.DataFrame, project_root: Path, n_me
                         flag_outlook=stepped[2], step_triggers=stepped[3],
                         level_hist=frame['differential'].loc[:t0].to_numpy()[-49:],
                         rain_hist=frame[gauges].clip(lower=0).mean(axis=1).fillna(0.0).loc[:t0].to_numpy()[-72:])
+
+
+def retrained_members(location: str, frame: pd.DataFrame, columns: List[str], project_root: Path, models_dir: Path,
+                      variant: str = 'hybrid_srh26') -> Optional[pd.DataFrame]:
+    """The retrained main model's path for each rain member in ``columns``, with the main page's input offset.
+    None if its copies are not there. Only the paths: no spread, step layer or stores."""
+    names = [n for n in VARIANTS[variant]['names'] if (Path(models_dir) / f'redesign_{n}_{location}.pt').exists()]
+    if not names:
+        return None
+    off = input_offset(location, None)
+    mframe = frame.assign(differential=frame['differential'] + off)
+    t0 = frame.index[-1]
+    fut = pd.date_range(t0 + pd.Timedelta(hours=1), periods=HORIZON, freq='1h')
+    rain = _to_utc(rain_forecast(len(columns)))
+    predict = ensemble_predictor(names, location, models_dir=models_dir,
+                                 extra_features=variant_extra(variant, frame.index, project_root))
+    out = {}
+    for c in columns:
+        i = int(c.split('_')[-1])
+        cols = {f'{g}_member_{i}': g for g in TRAINING_GAUGES[location] if f'{g}_member_{i}' in rain.columns}
+        out[c] = predict(mframe, rain[list(cols)].rename(columns=cols).reindex(fut).fillna(0.0)) - off
+    return pd.DataFrame(out, index=pd.date_range(t0, periods=HORIZON + 1, freq='1h'))
+
+
+def _flow_forecast(location: str, merged_frame: pd.DataFrame, project_root: Path, n_members: int, models_dir: Path,
+                   start_sd: float) -> LiveForecast:
+    """hybrid_flow: the flow network averaged with the retrained main model (flow_live.py; this run's main
+    forecast if there are no retrained copies). Errors propagate, so the trial page shows the main model rather
+    than half of this one."""
+    from . import flow_live
+    tag = flow_live.TAG
+    main = _cache.get('main_live', {}).get(location)
+    if main is None:
+        raise RuntimeError(f'no main-model forecast for {location} this run to average with')
+    half = retrained_members(location, merged_frame, list(main.members.columns), project_root, models_dir)
+    if half is None:
+        print('  [flow network] no retrained main model: averaging with the main forecast')
+        half = main.members
+    members_df = flow_live.forecast(location, merged_frame, _cache.get('frames', {}), _to_utc(rain_forecast(n_members)),
+                                    n_members, project_root, models_dir, half)
+    rain_df = main.member_rain[list(members_df.columns)]
+    try:
+        total = model_error_samples(location, merged_frame, members_df, rain_df, models_dir, tag=tag)
+    except Exception as exc:
+        print(f"  [model error] failed ({exc}); showing rain spread only")
+        total = None
+    if start_sd > 0:
+        base = total if total is not None else members_df.to_numpy().T
+        rng = np.random.default_rng(1)
+        total = base + rng.normal(0.0, start_sd, size=(base.shape[0], 1))
+    stepped = (None, None, None, None)
+    if STEP_LAYER:
+        try:
+            stepped = step_forecast(location, merged_frame, members_df, rain_df, total, models_dir)
+        except Exception as exc:
+            print(f"  [step layer] failed ({type(exc).__name__}: {exc}); no stepped copy")
+    return LiveForecast(members=members_df, member_rain=rain_df, total_samples=total, model_name=tag,
+                        stepped_members=stepped[0], stepped_total=stepped[1], flag_outlook=stepped[2],
+                        step_triggers=stepped[3], level_hist=main.level_hist, rain_hist=main.rain_hist)
 
 
 STATE_NAMES = ('soil', 'quick', 'medium', 'slow', 'channel')

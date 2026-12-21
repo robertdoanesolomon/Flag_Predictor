@@ -966,6 +966,11 @@
             here also uses measured soil moisture (COSMOS-UK, Chimney Meadows) and how high nine upstream gauges are
             (Windrush, Evenlode, Coln, the Thames at Cricklade and Hannington Bridge, Cherwell, Ray, Thame, Ock). The main page keeps the current model
             until this one has proved itself.</li>
+            <li id="flow-model-note" hidden><strong>Trial model: starts from measured flows.</strong> Half of the forecast here is
+            the main page's model, trained again on data up to December 2026. The other half starts from the river flows measured now on the Thames, Cherwell and Thame
+            (estimated for the Evenlode and Ock), adds the rain that falls on each, and turns the total into a differential using
+            where the river has sat at each flow over the last two months. The main page keeps the current model until this one has
+            proved itself.</li>
             <li id="shared-model-note" hidden><strong>Trial model: one catchment for all three stretches.</strong> The main page
             models each stretch separately, so neighbouring stretches can disagree about how wet the same ground is. Here one
             model covers the whole catchment, split into the upper Thames, the Cherwell and the Ock/Thame, each with its own rain
@@ -3247,6 +3252,8 @@
     const trialWhere = bundle.location_order.filter((k) => TRIAL_MODELS.includes((bundle.locations[k] || {}).model))
       .map((k) => STRETCH_NAMES[k] || k);
     const sharedOn = bundle.location_order.some((k) => (bundle.locations[k] || {}).model === 'hybrid_shared');
+    const flowNote = document.getElementById('flow-model-note');
+    if (flowNote) flowNote.hidden = !(ON_PREVIEW_PAGE && bundle.location_order.some((k) => (bundle.locations[k] || {}).model === 'hybrid_flow'));
     const sharedNote = document.getElementById('shared-model-note');
     if (sharedNote) sharedNote.hidden = !(ON_PREVIEW_PAGE && sharedOn);
     const trialNote = document.getElementById('trial-model-note');
