@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT))
 
 from flag_predictor.data import api  # noqa: E402
-from flag_predictor.prediction import hybrid_live as hl  # noqa: E402
+from flag_predictor.prediction import farmoor_fallback as ff, hybrid_live as hl  # noqa: E402
 
 MODELS = ROOT / 'models'
 
@@ -22,6 +22,7 @@ MODELS = ROOT / 'models'
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch):
     monkeypatch.setattr(hl, '_all_differentials', lambda: {})
+    monkeypatch.setitem(hl._cache, 'farmoor_gauges', (None, None))     # the other gauges silent too, unless a test says
 
 
 def _merged(gap_h: float, rise: float = 0.0, t0='2026-11-16 10:00'):
@@ -68,6 +69,40 @@ def test_no_flow_and_no_differential_raises():
         hl._live_flow(m, m.index, 'godstow', MODELS)
     with pytest.raises(hl.FlowUnavailable):
         hl._live_flow(m.drop(columns='flow_m3s_Farmoor'), m.index, 'godstow', MODELS)
+
+
+def _other_gauges(index, flows=True):
+    rise = np.linspace(0, 0.5, len(index))
+    levels = pd.DataFrame({g: 0.5 + rise for g in ff.UP}, index=index)
+    return levels, (pd.DataFrame({g: 10 + 40 * rise for g in ff.DOWN}, index=index) if flows else None)
+
+
+def test_other_gauges_come_before_the_differential(monkeypatch):
+    m = _merged(72)                                     # flat differential, rising gauges
+    monkeypatch.setitem(hl._cache, 'farmoor_gauges', _other_gauges(m.index))
+    f, since = hl._live_flow(m, m.index, 'godstow', MODELS)
+    assert f.attrs['estimated_from'] == 'other river gauges'
+    assert f.notna().all() and (f.loc[:since] == 4.0).all()
+    assert abs(np.log(f.loc[f.index > since].iloc[8] / 4.0)) < 0.35      # starts from the last reading
+
+
+def test_failed_gauge_drops_to_the_next_group(monkeypatch):
+    m = _merged(72)
+    levels, flows = _other_gauges(m.index)
+    p = ff.load(MODELS)
+    assert ff.estimate(m['flow_m3s_Farmoor'], levels, flows, p)[1] == 'both'
+    assert ff.estimate(m['flow_m3s_Farmoor'], levels, None, p)[1] == 'up'
+    assert ff.estimate(m['flow_m3s_Farmoor'], levels.drop(columns='0190TH'), flows, p)[1] == 'down'
+    levels.iloc[-12:, 0] = np.nan                       # silent for 12 h
+    assert ff.estimate(m['flow_m3s_Farmoor'], levels, flows, p)[1] == 'down'
+    assert ff.estimate(m['flow_m3s_Farmoor'], levels, None, p) == (None, None)
+
+
+def test_never_read_farmoor_still_estimated(monkeypatch):
+    m = _merged(72).assign(flow_m3s_Farmoor=np.nan)
+    monkeypatch.setitem(hl._cache, 'farmoor_gauges', _other_gauges(m.index))
+    f, since = hl._live_flow(m, m.index, 'godstow', MODELS)
+    assert np.isfinite(f.iloc[-1]) and since == m.index[0]
 
 
 def test_both_feeds_fail_uses_saved(tmp_path, monkeypatch):

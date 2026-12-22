@@ -534,12 +534,32 @@ def estimate_flow(flow: pd.Series, diffs: Dict[str, pd.Series], maps: Dict[str, 
     return out
 
 
+def _farmoor_from_gauges(raw: pd.Series, models_dir: Path) -> tuple:
+    """(estimate, group) of Farmoor flow from the other live gauges (farmoor_fallback.py), or (None, None)."""
+    from ..models.extra_inputs import fetch_live_levels
+    from ..models.flow_inputs import fetch_live_flows
+    from . import farmoor_fallback as ff
+    if 'farmoor_gauges' not in _cache:
+        got = []
+        for fetch in (fetch_live_levels, fetch_live_flows):
+            try:
+                got.append(fetch())
+            except Exception as exc:
+                print(f"  [flow] {fetch.__name__} failed ({type(exc).__name__}: {exc})")
+                got.append(None)
+        _cache['farmoor_gauges'] = tuple(got)
+    on = lambda f: None if f is None or not len(f) else f.reindex(raw.index)   # noqa: E731
+    levels, flows = _cache['farmoor_gauges']
+    return ff.estimate(raw, on(levels), on(flows), ff.load(models_dir))
+
+
 def _live_flow(merged: pd.DataFrame, grid: pd.DatetimeIndex, location: str,
                models_dir: Optional[Path] = None) -> tuple:
     """(hourly Farmoor flow on the grid, last real reading time or None if none needed estimating).
 
-    Gaps up to FLOW_FFILL_H hours are forward-filled; longer ones are estimated from the
-    differentials (estimate_flow). Raises FlowUnavailable if t0 still has no flow.
+    Gaps up to FLOW_FFILL_H hours are forward-filled. A longer one up to t0 is estimated from the other
+    live gauges (farmoor_fallback.py), or failing that, like older gaps, from the differentials
+    (estimate_flow); the series' attrs['estimated_from'] says which. Raises FlowUnavailable if t0 still has no flow.
     """
     models_dir = Path(models_dir) if models_dir else Path(__file__).resolve().parents[3] / 'models'
     t0 = grid[-1]
@@ -547,6 +567,16 @@ def _live_flow(merged: pd.DataFrame, grid: pd.DatetimeIndex, location: str,
            else pd.Series(np.nan, index=grid))
     last = raw.last_valid_index()
     flow = raw.ffill(limit=FLOW_FFILL_H)
+    source = 'the river differentials'
+    if pd.isna(flow.iloc[-1]):
+        try:
+            est, group = _farmoor_from_gauges(raw, models_dir)
+            if est is not None:
+                flow = flow.combine_first(est)
+                source = 'other river gauges'
+                print(f"  [flow] Farmoor estimated from the other gauges (group '{group}')")
+        except Exception as exc:
+            print(f"  [flow] estimate from the other gauges failed ({type(exc).__name__}: {exc})")
     if flow.isna().any() and last is not None:
         diffs = {location: merged['differential'].reindex(grid)}
         try:
@@ -563,11 +593,13 @@ def _live_flow(merged: pd.DataFrame, grid: pd.DatetimeIndex, location: str,
             print(f"  [flow] estimate from the differentials failed ({type(exc).__name__}: {exc})")
     if pd.isna(flow.iloc[-1]):
         since = f'since {last}' if last is not None else 'in the last 60 days'
-        raise FlowUnavailable(f'no Farmoor flow {since}, and no differential to estimate it from')
-    estimated_since = last if (last is not None and t0 - last > pd.Timedelta(hours=FLOW_FFILL_H)) else None
+        raise FlowUnavailable(f'no Farmoor flow {since}, and nothing to estimate it from')
+    known = last if last is not None else grid[0]
+    estimated_since = known if t0 - known > pd.Timedelta(hours=FLOW_FFILL_H) else None
     if estimated_since is not None:
-        print(f"  [flow] Farmoor gauge silent since {last}; flow estimated from the differentials "
+        print(f"  [flow] Farmoor gauge silent since {last}; flow estimated from {source} "
               f"({flow.iloc[-1]:.1f} m³/s now)")
+        flow.attrs['estimated_from'] = source
     return flow, estimated_since
 
 
@@ -587,6 +619,7 @@ def live_frame(location: str, merged_df: pd.DataFrame, project_root: Path) -> pd
     frame = pd.concat([diff.rename('differential'), rain], axis=1)
     frame['flow_m3s_Farmoor'] = flow
     frame.attrs['flow_estimated_since'] = flow_estimated_since
+    frame.attrs['flow_estimated_from'] = flow.attrs.get('estimated_from')
     frame.attrs['gauge_check'] = checked.attrs.get('gauge_check', {})
     missing = rain.isna().all(axis=1).loc[t0 - pd.Timedelta(days=35):].mean()
     if missing > 0.05:
@@ -951,6 +984,7 @@ def model_state_payload(location: str, names: List[str], models_dir: Path, index
         # The gauge is silent: what the model was given instead (estimate_flow).
         out['farmoor_flow_estimate'] = {
             'value': round(float(frame['flow_m3s_Farmoor'].iloc[-1]), 1),
+            'from': frame.attrs.get('flow_estimated_from') or 'the river differentials',
             'since': pd.Timestamp(est_since).tz_convert('UTC').tz_localize(None).isoformat()}
     print(f"  [model state] soil {now['soil']:.0f}% wet; stores quick {now['quick']:.1f}, medium "
           f"{now['medium']:.1f}, slow {now['slow']:.1f}, channel {now['channel']:.1f} mm; flow {now['flow']:.1f} m³/s")

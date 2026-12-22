@@ -1624,3 +1624,31 @@ live five. All 2026, rain that fell:
 Upstream levels and soil moisture as extra inputs (worse by 2–3 points: they start in 2018, so they are blank for most of the training
 record); no season input; fewer rain windows; 32, 64 or 256 hidden units instead of 128; more dropout or weight decay; 24 epochs
 instead of 14; flow-loss weight 0.01–0.5.
+
+# December 2026: Farmoor flow offline — estimate it from the other river gauges
+
+`prediction/farmoor_fallback.py`, `models/farmoor_fallback.json` (`train_flow_network.py fit-farmoor`). Used by every model, the main
+page's included, once Farmoor has been silent for over 6 h. Order: all gauges → four upstream levels (Cricklade, Hannington, Fairford,
+Worsham) → three flows (Sutton Courtenay, Cherwell, Thame) → the differentials (as before) → forecast held.
+
+Error of the estimate (RMSE in log flow), fitted to Oct 2024 without 2023, tested Nov 2024 – Dec 2026:
+
+| Gap | Hold the last reading | Differentials (before) | All gauges | Upstream only | Flows only |
+|---|---|---|---|---|---|
+| 1 day | 0.306 | 0.308 | 0.269 | 0.268 | 0.291 |
+| 7 days | 0.628 | 0.506 | 0.304 | 0.319 | 0.320 |
+| 30 days | 1.053 | 0.612 | 0.331 | 0.344 | 0.335 |
+| 7 days, Farmoor 15 m³/s or more | 0.590 | 0.244 | 0.089 | 0.126 | 0.078 |
+
+Forecasts with Farmoor hidden for the 7 days before the start (80 starts, Nov 2024 – Jan 2026, rain that fell; ten-day error, cm,
+Isis / Godstow / Wallingford; "all gauges" was available at every start):
+
+| | Farmoor working | Hold | Differentials | All gauges |
+|---|---|---|---|---|
+| `hybrid_srh` | 3.18 / 3.82 / 4.91 | 3.33 / 4.08 / 5.00 | 3.09 / 3.82 / 5.04 | 3.08 / 3.85 / 4.84 |
+| `hybrid_flow` | 2.72 / 3.44 / 4.43 | 3.50 / 4.07 / 4.86 | 2.85 / 3.65 / 4.59 | 2.71 / 3.49 / 4.44 |
+
+- With the new estimate an outage costs `hybrid_flow` −1% [−4, +3] / +1% [−1, +4] / +0% [−2, +3].
+- Against the differentials the gain in the forecast is −5% [−13, +2] / −4% [−11, +2] / −3% [−7, +0]: not clear of noise.
+- Weak spot: below 5 m³/s the 7-day error is still 0.43 (differentials 0.63), partly because Farmoor itself is noisy there.
+- Does not help if the EA's whole service is down, since every gauge comes from it. Not yet run against the live feeds.

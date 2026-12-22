@@ -4,6 +4,7 @@ Train the flow-network model (src/flag_predictor/models/flow_network.py) from sc
     python train_flow_network.py fetch                       # EA rain and flows since 2000 -> data/flow_network/ (~3 GB of requests, 30-60 min)
     python train_flow_network.py train --end 2026-12-10      # 5 copies -> models/flow_net_s*.pt (about 3 min each on 2 cores), and
                                                              # data/live/flow_network_state.json for the live runs
+    python train_flow_network.py fit-farmoor             # stand-in for Farmoor flow -> models/farmoor_fallback.json
     python train_flow_network.py retrain-main --end 2026-12-10   # hybrid_srh again on the newer data, for the other half of
                                                              # hybrid_flow -> models/redesign_hybrid_srh26*.pt (about 6 min a copy
                                                              # and stretch on one core)
@@ -216,9 +217,20 @@ def retrain_main(end: str, copies: int, name: str = 'hybrid_srh26') -> None:
             print(f'{name} {loc} copy {i}: {(time.time() - t) / 60:.1f} min', flush=True)
 
 
+def fit_farmoor(end: str) -> None:
+    """The stand-in for Farmoor flow while its gauge is offline (prediction/farmoor_fallback.py)."""
+    import json
+    from flag_predictor.prediction import farmoor_fallback as ff
+    _, Q, levels, _ = assemble(end, list(ff.UP))
+    keep = Q.index >= pd.Timestamp('2018-03-01', tz='UTC')
+    p = ff.fit(levels[keep], Q[keep], Q['Farmoor'][keep], np.asarray(Q.index[keep] <= pd.Timestamp(end, tz='UTC')))
+    (ROOT / 'models' / ff.MAP_FILE).write_text(json.dumps(p))
+    print({g: v['hours'] for g, v in p.items()})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['fetch', 'train', 'retrain-main'])
+    ap.add_argument('what', choices=['fetch', 'train', 'retrain-main', 'fit-farmoor'])
     ap.add_argument('--end', default=str((pd.Timestamp.now() - pd.Timedelta(days=11)).date()))
     ap.add_argument('--skip', action='append', default=[])
     ap.add_argument('--copies', type=int, default=5)
@@ -226,6 +238,8 @@ def main() -> None:
     args = ap.parse_args()
     if args.what == 'fetch':
         return fetch()
+    if args.what == 'fit-farmoor':
+        return fit_farmoor(args.end)
     if args.what == 'retrain-main':
         return retrain_main(args.end, args.copies)
     data, mask, params, rain = make_data(args.end, args.skip)
