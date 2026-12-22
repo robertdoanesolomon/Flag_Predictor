@@ -86,6 +86,27 @@ def test_other_gauges_come_before_the_differential(monkeypatch):
     assert abs(np.log(f.loc[f.index > since].iloc[8] / 4.0)) < 0.35      # starts from the last reading
 
 
+def test_carried_forward_readings_are_not_taken_for_measurements(monkeypatch):
+    m = _merged(72)
+    feed = m['flow_m3s_Farmoor'].copy()                 # what the gauge sent: nothing for 72 h
+    m['flow_m3s_Farmoor'] = feed.ffill()                # what the data pipeline hands over
+    monkeypatch.setitem(hl._cache, 'flow', feed)
+    monkeypatch.setitem(hl._cache, 'farmoor_gauges', _other_gauges(m.index))
+    got = hl._only_measured_flow(m)
+    pd.testing.assert_series_equal(got['flow_m3s_Farmoor'], feed)
+    f, since = hl._live_flow(got, m.index, 'godstow', MODELS)
+    assert since == feed.last_valid_index() and f.attrs['estimated_from'] == 'other river gauges'
+    monkeypatch.setitem(hl._cache, 'flow', None)        # no feed to check against: left as it is
+    assert hl._only_measured_flow(m)['flow_m3s_Farmoor'].notna().all()
+
+
+def test_page_is_told_what_stands_in_for_farmoor():
+    frame = pd.DataFrame({'flow_m3s_Farmoor': [4.0, 6.04]}, index=pd.date_range('2026-12-01', periods=2, freq='1h', tz='UTC'))
+    assert hl._flow_estimate(frame) is None
+    frame.attrs.update(flow_estimated_since=frame.index[0], flow_estimated_from='other river gauges')
+    assert hl._flow_estimate(frame) == {'value': 6.0, 'from': 'other river gauges', 'since': '2026-12-01T00:00:00'}
+
+
 def test_failed_gauge_drops_to_the_next_group(monkeypatch):
     m = _merged(72)
     levels, flows = _other_gauges(m.index)

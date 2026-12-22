@@ -80,6 +80,22 @@ def test_main_page_runs_main_model_with_main_offset(monkeypatch):
     assert np.isclose(live.members.iloc[0, 0], 0.02)
 
 
+def test_main_page_falls_back_to_the_previous_main_model(monkeypatch):
+    frame, calls = _fake_live(monkeypatch, 'isis')
+    monkeypatch.setattr(HL, 'MAIN_MODEL', {'isis': 'hybrid_flow'})
+    monkeypatch.setattr(HL, 'variant_extra', lambda v, index, root: pd.DataFrame({'soil_vwc': 37.0}, index=index))
+
+    def broken(*a, **k):
+        raise RuntimeError('no upstream flows')
+    monkeypatch.setattr(HL, '_flow_forecast', broken)
+    live = HL.forecast_with_uncertainty('isis', frame, ROOT, n_members=1, models_dir=ROOT / 'models')
+    assert live.model_name == 'hybrid_srh'
+    assert 'hybrid_flow unavailable (RuntimeError); hybrid_srh shown' in live.note
+    off = C.model_input_offset('isis') if C.MODEL_INPUT_OFFSET_ON_MAIN else 0.0
+    assert np.isclose(calls[1][1], 0.02 + off)                            # with the main-page offset
+    assert np.isclose(live.members.iloc[0, 0], 0.02)
+
+
 def test_main_page_falls_back_to_deployed_model(monkeypatch):
     frame, calls = _fake_live(monkeypatch, 'godstow')
     monkeypatch.setattr(HL, 'MAIN_MODEL', {'godstow': 'hybrid_srh'})

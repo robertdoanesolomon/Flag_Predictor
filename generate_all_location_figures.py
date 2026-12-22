@@ -1279,6 +1279,8 @@ def preview_extras(location: str, live) -> dict:
         out["step_triggers"] = live.step_triggers
     if getattr(live, "model_state", None):
         out["model_state"] = live.model_state
+    if getattr(live, "flow_estimate", None):
+        out["farmoor_flow_estimate"] = live.flow_estimate
     try:
         from flag_predictor.prediction.official_flag import official_flag_payload
         out.update(official_flag_payload(location, live))
@@ -1529,9 +1531,6 @@ def generate_spaghetti_figure(
                 # The shared catchment model needs every stretch's live frame: run it after the loop.
                 if is_joint(page["model"]):
                     DEFERRED_TRIALS.append(run_trial)
-                    if page["model"] == "hybrid_flow":
-                        from flag_predictor.prediction.flow_live import prefetch
-                        prefetch(project_root)      # its flows arrive while the main forecasts run
                 else:
                     run_trial()
         except Exception as exc:

@@ -1658,3 +1658,15 @@ times in the run, flows with 30 s timeouts). Now levels are fetched once per run
 main forecasts (last 3 days only, 12 s timeout, saved flows behind them), all rain members go through each reservoir copy in one pass
 (`candidates.batch_paths`), and the network runs once for the three stretches. Computing on 2 cores without network: 25.1 → 3.7 s; members,
 outcomes, stepped copies and flag outlook identical on the 21 Dec 18:00 slot.
+
+**`hybrid_flow` on the main page (22 Dec 2026, Rob's call).** `MAIN_MODEL` for all three stretches; `/preview` shows the same forecast. It no
+longer needs `hybrid_srh` to run first: the other stretches' differentials come from this run's own level fetch. If it fails, the page falls
+back to `hybrid_srh`, then `hybrid_c1_ps`, with a note. Checked with full live runs in a separate copy: same forecast as the `/preview` route
+to 0.000 cm; with the network's files removed, all three stretches showed `hybrid_srh`. To go back: `MAIN_MODEL` in `hybrid_live.py`.
+`hybrid_srh` is no longer run live, but every archived slot keeps its rain (`data/forecast_archive`), so it can be rerun for comparison.
+The "under the hood" panel on `/preview` is hidden: the new model does not fill it.
+
+**Farmoor outages were hidden from every model.** `processing/cleaning.py` carries the last flow reading forward without limit, so `_live_flow`
+never saw a gap when the feed still had older readings, and neither stand-in started. `live_frame` now keeps only hours the gauge
+reported (`_only_measured_flow`). Full live run with Farmoor cut off for 3 days: estimated 19.8 m³/s (gauge 21.6, last reading carried
+forward 17.7); mean forecasts within 0.9 / 1.9 / 0.8 cm of the run with Farmoor.

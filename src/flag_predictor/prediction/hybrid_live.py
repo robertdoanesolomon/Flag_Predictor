@@ -48,7 +48,7 @@ SIMFEAT_MODELS: dict = {}
 VARIANTS: dict = {
     'hybrid_sr': {'names': ['hybrid_sr'] + [f'hybrid_sr_s{i}' for i in range(1, 5)]},
     'hybrid_su': {'names': ['hybrid_su'] + [f'hybrid_su_s{i}' for i in range(1, 5)]},
-    # + Hannington Bridge. On the main page for all three stretches since 30 Nov 2026 (MAIN_MODEL); as a
+    # + Hannington Bridge. On the main page for all three stretches 30 Nov - 22 Dec 2026, now its first fallback; as a
     # preview trial it is limited to Godstow and Wallingford, so /preview's Isis shows the main page's.
     'hybrid_srh': {'names': ['hybrid_srh'] + [f'hybrid_srh_s{i}' for i in range(1, 5)],
                    'locations': ['godstow', 'wallingford']},
@@ -61,14 +61,16 @@ VARIANTS: dict = {
     # copies were trained with the main page's input offset from Apr 2025 on, so they need it live too.
     'hybrid_srh26': {'names': ['hybrid_srh26'] + [f'hybrid_srh26_s{i}' for i in range(1, 5)]},
     # The flow-network model (models/flow_network.py, starts from measured flows) averaged 50/50 with
-    # hybrid_srh26 (prediction/flow_live.py). Runs after the main forecasts, like hybrid_shared.
+    # hybrid_srh26 (prediction/flow_live.py). On the main page since 22 Dec 2026 (MAIN_MODEL).
     'hybrid_flow': {'names': [f'flow_net_s{i}' for i in range(5)], 'joint': True, 'prefix': ''},
 }
 # The model on the main page, per stretch: a VARIANTS key, or missing for the deployed hybrid (MODEL_TAG).
-# hybrid_srh (measured soil moisture + 9 upstream gauges) on all three from 30 Nov 2026: EXPERIMENTS.md
-# "hybrid_srh on the main page". Main runs keep the main-page input offset (Isis +4.5 cm), and fall back
+# hybrid_flow on all three from 22 Dec 2026 (EXPERIMENTS.md "December 2026: start from measured flows"); if it fails,
+# the models in MAIN_FALLBACKS in turn (hybrid_srh: the main page's until then).
+# Main runs keep the main-page input offset (Isis +4.5 cm), and fall back
 # to the deployed hybrid, with a note, if the model or its extra inputs fail.
-MAIN_MODEL: dict = {'isis': 'hybrid_srh', 'godstow': 'hybrid_srh', 'wallingford': 'hybrid_srh'}
+MAIN_MODEL: dict = {'isis': 'hybrid_flow', 'godstow': 'hybrid_flow', 'wallingford': 'hybrid_flow'}
+MAIN_FALLBACKS = ('hybrid_srh',)
 
 
 def pick_variant(variant: Optional[str], location: str, models_dir: Optional[Path] = None) -> Optional[str]:
@@ -603,6 +605,17 @@ def _live_flow(merged: pd.DataFrame, grid: pd.DatetimeIndex, location: str,
     return flow, estimated_since
 
 
+def _only_measured_flow(merged: pd.DataFrame) -> pd.DataFrame:
+    """``merged`` with Farmoor flow only at hours the gauge reported. The data pipeline (processing/cleaning.py)
+    carries the last reading forward for ever, which hid every outage from _live_flow."""
+    feed = _recent_flow()
+    if 'flow_m3s_Farmoor' not in merged or feed is None or not feed.notna().any():
+        return merged
+    feed = feed.dropna()
+    seen = merged.index.floor('h').isin(feed.index.floor('h'))
+    return merged.assign(flow_m3s_Farmoor=merged['flow_m3s_Farmoor'].where(seen | (merged.index < feed.index[0])))
+
+
 def live_frame(location: str, merged_df: pd.DataFrame, project_root: Path) -> pd.DataFrame:
     """Continuous hourly history ending at the production frame's last hour."""
     merged = _to_utc(merged_df)
@@ -611,7 +624,7 @@ def live_frame(location: str, merged_df: pd.DataFrame, project_root: Path) -> pd
     gauges = TRAINING_GAUGES[location]
     checked = checked_rain(grid, project_root)
     rain = checked[gauges]
-    flow, flow_estimated_since = _live_flow(merged, grid, location, project_root / 'models')
+    flow, flow_estimated_since = _live_flow(_only_measured_flow(merged), grid, location, project_root / 'models')
     diff = merged['differential'].reindex(grid)
     back = _hours_since_outage(diff)
     if back is not None and back <= OUTAGE_BRIDGE_FOR_H:
@@ -646,6 +659,7 @@ class LiveForecast:
     level_hist: Optional[np.ndarray] = None       # hourly observed differential, last 49 h to t0
     rain_hist: Optional[np.ndarray] = None        # hourly mean-station rain (mm), last 72 h to t0
     model_state: Optional[dict] = None            # the model's stores now and ahead (model_state_payload)
+    flow_estimate: Optional[dict] = None          # Farmoor's stand-in, for a model without model_state (_flow_estimate)
 
 
 def forecast_ensemble(
@@ -710,20 +724,22 @@ def forecast_with_uncertainty(
     models_dir = models_dir or (project_root / 'models')
     main_variant = MAIN_MODEL.get(location) if (variant is None and main_model) else None
     if main_variant:
-        try:
-            live = forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
-                                             with_previous, start_sd, variant=main_variant,
-                                             offset=input_offset(location, None))
-            _cache.setdefault('main_live', {})[location] = live      # hybrid_flow uses its rain members
-            return live
-        except Exception as exc:
-            print(f"\n[WARNING] main model {main_variant} failed for {location} "
-                  f"({type(exc).__name__}: {exc}); using {MODEL_TAG}")
-            traceback.print_exc()
-            live = forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
-                                             with_previous, start_sd, main_model=False)
-            fallback = f"{main_variant} unavailable ({type(exc).__name__}); deployed {MODEL_TAG} shown"[:300]
-            live.note = f"{live.note}; {fallback}" if live.note else fallback
+        why = None
+        for v in [main_variant] + [f for f in MAIN_FALLBACKS if f != main_variant] + [None]:       # None: MODEL_TAG
+            try:
+                live = forecast_with_uncertainty(location, merged_df, project_root, n_members, models_dir,
+                                                 with_previous, start_sd, variant=v, main_model=False,
+                                                 offset=input_offset(location, None))
+            except Exception as exc:
+                if v is None:
+                    raise
+                print(f"\n[WARNING] main model {v} failed for {location} ({type(exc).__name__}: {exc})")
+                traceback.print_exc()
+                why = why or type(exc).__name__
+                continue
+            if v != main_variant:
+                fallback = f"{main_variant} unavailable ({why}); {v or MODEL_TAG} shown"[:300]
+                live.note = f"{live.note}; {fallback}" if live.note else fallback
             return live
     frame = live_frame(location, merged_df, project_root)
     if is_joint(variant):
@@ -905,23 +921,38 @@ def retrained_members(location: str, frame: pd.DataFrame, columns: List[str], pr
     return pd.DataFrame(paths.T, index=pd.date_range(t0, periods=HORIZON + 1, freq='1h'), columns=list(columns))
 
 
+def _all_stretches() -> Dict[str, pd.DataFrame]:
+    """The live frames of the stretches forecast so far this run, and the differential alone of the others."""
+    frames = dict(_cache.get('frames', {}))
+    if len(frames) < len(TRAINING_GAUGES):
+        for loc, ser in _all_differentials().items():
+            if loc not in frames and ser is not None and len(ser):
+                frames[loc] = ser.resample('1h').mean().to_frame('differential')
+    return frames
+
+
 def _flow_forecast(location: str, merged_frame: pd.DataFrame, project_root: Path, n_members: int, models_dir: Path,
                    start_sd: float) -> LiveForecast:
-    """hybrid_flow: the flow network averaged with the retrained main model (flow_live.py; this run's main
-    forecast if there are no retrained copies). Errors propagate, so the trial page shows the main model rather
-    than half of this one."""
+    """hybrid_flow: the flow network averaged with the retrained reservoir hybrid (flow_live.py). Errors propagate,
+    so the page falls back to a whole model rather than half of this one."""
     from . import flow_live
     tag = flow_live.TAG
-    main = _cache.get('main_live', {}).get(location)
-    if main is None:
-        raise RuntimeError(f'no main-model forecast for {location} this run to average with')
-    half = retrained_members(location, merged_frame, list(main.members.columns), project_root, models_dir)
+    flow_live.prefetch(project_root)          # the flows arrive while the levels are fetched
+    register_frame(location, merged_frame)
+    t0 = merged_frame.index[-1]
+    fut = pd.date_range(t0 + pd.Timedelta(hours=1), periods=HORIZON, freq='1h')
+    forecast = _to_utc(rain_forecast(n_members))
+    gauges = TRAINING_GAUGES[location]
+    columns = [f'member_{i}' for i in range(n_members) if any(f'{g}_member_{i}' in forecast.columns for g in gauges)]
+    if not columns:
+        raise RuntimeError('no forecast-rain members available for the hybrid')
+    half = retrained_members(location, merged_frame, columns, project_root, models_dir)
     if half is None:
-        print('  [flow network] no retrained main model: averaging with the main forecast')
-        half = main.members
-    members_df = flow_live.forecast(location, merged_frame, _cache.get('frames', {}), _to_utc(rain_forecast(n_members)),
-                                    n_members, project_root, models_dir, half)
-    rain_df = main.member_rain[list(members_df.columns)]
+        raise FileNotFoundError(f'no hybrid_srh26 models for {location}')
+    members_df = flow_live.forecast(location, merged_frame, _all_stretches(), forecast, n_members, project_root,
+                                    models_dir, half)
+    rain_df = pd.DataFrame(np.nanmean(member_rain(forecast, gauges, fut, list(members_df.columns)), axis=1).T,
+                           index=fut, columns=members_df.columns)
     try:
         total = model_error_samples(location, merged_frame, members_df, rain_df, models_dir, tag=tag)
     except Exception as exc:
@@ -939,7 +970,20 @@ def _flow_forecast(location: str, merged_frame: pd.DataFrame, project_root: Path
             print(f"  [step layer] failed ({type(exc).__name__}: {exc}); no stepped copy")
     return LiveForecast(members=members_df, member_rain=rain_df, total_samples=total, model_name=tag,
                         stepped_members=stepped[0], stepped_total=stepped[1], flag_outlook=stepped[2],
-                        step_triggers=stepped[3], level_hist=main.level_hist, rain_hist=main.rain_hist)
+                        step_triggers=stepped[3], flow_estimate=_flow_estimate(merged_frame),
+                        level_hist=merged_frame['differential'].loc[:t0].to_numpy()[-49:],
+                        rain_hist=merged_frame[[g for g in gauges if g in merged_frame.columns]].clip(lower=0)
+                        .mean(axis=1).fillna(0.0).loc[:t0].to_numpy()[-72:])
+
+
+def _flow_estimate(frame: pd.DataFrame) -> Optional[dict]:
+    """What the model was given for Farmoor while its gauge is silent (value, from, since), else None."""
+    since = frame.attrs.get('flow_estimated_since')
+    if since is None or 'flow_m3s_Farmoor' not in frame:
+        return None
+    return {'value': round(float(frame['flow_m3s_Farmoor'].iloc[-1]), 1),
+            'from': frame.attrs.get('flow_estimated_from') or 'the river differentials',
+            'since': pd.Timestamp(since).tz_convert('UTC').tz_localize(None).isoformat()}
 
 
 STATE_NAMES = ('soil', 'quick', 'medium', 'slow', 'channel')
@@ -984,13 +1028,9 @@ def model_state_payload(location: str, names: List[str], models_dir: Path, index
     if len(f):
         out['farmoor_flow'] = {'value': round(float(f.iloc[-1]), 1),
                                'time': f.index[-1].tz_convert('UTC').tz_localize(None).isoformat()}
-    est_since = frame.attrs.get('flow_estimated_since')
-    if est_since is not None and 'flow_m3s_Farmoor' in frame:
-        # The gauge is silent: what the model was given instead (estimate_flow).
-        out['farmoor_flow_estimate'] = {
-            'value': round(float(frame['flow_m3s_Farmoor'].iloc[-1]), 1),
-            'from': frame.attrs.get('flow_estimated_from') or 'the river differentials',
-            'since': pd.Timestamp(est_since).tz_convert('UTC').tz_localize(None).isoformat()}
+    est = _flow_estimate(frame)
+    if est:
+        out['farmoor_flow_estimate'] = est
     print(f"  [model state] soil {now['soil']:.0f}% wet; stores quick {now['quick']:.1f}, medium "
           f"{now['medium']:.1f}, slow {now['slow']:.1f}, channel {now['channel']:.1f} mm; flow {now['flow']:.1f} m³/s")
     return out

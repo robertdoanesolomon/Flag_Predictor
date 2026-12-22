@@ -966,17 +966,16 @@
             here also uses measured soil moisture (COSMOS-UK, Chimney Meadows) and how high nine upstream gauges are
             (Windrush, Evenlode, Coln, the Thames at Cricklade and Hannington Bridge, Cherwell, Ray, Thame, Ock). The main page keeps the current model
             until this one has proved itself.</li>
-            <li id="flow-model-note" hidden><strong>Trial model: starts from measured flows.</strong> Half of the forecast here is
-            the main page's model, trained again on data up to December 2026. The other half starts from the river flows measured now on the Thames, Cherwell and Thame
+            <li id="flow-model-note" hidden><strong>New model: starts from measured flows</strong> (on the main page too since
+            22 December 2026). Half of the forecast is the previous model, trained again on data up to December 2026. The other half starts from the river flows measured now on the Thames, Cherwell and Thame
             (estimated for the Evenlode and Ock), adds the rain that falls on each, and turns the total into a differential using
-            where the river has sat at each flow over the last two months. The main page keeps the current model until this one has
-            proved itself.</li>
+            where the river has sat at each flow over the last two months.</li>
             <li id="shared-model-note" hidden><strong>Trial model: one catchment for all three stretches.</strong> The main page
             models each stretch separately, so neighbouring stretches can disagree about how wet the same ground is. Here one
             model covers the whole catchment, split into the upper Thames, the Cherwell and the Ock/Thame, each with its own rain
             gauges; Godstow drains the upper Thames, the Isis adds the Cherwell, Wallingford adds the Ock and Thame. The main page
             keeps the current model until this one has proved itself.</li>
-            <li><strong>Under the hood</strong>: below each chart, the model's water stores (soil, fast, medium and
+            <li id="under-hood-note" hidden><strong>Under the hood</strong>: below each chart, the model's water stores (soil, fast, medium and
             groundwater paths, the river) now and over the next 10 days.</li>
           </ul>
         </details>
@@ -2207,14 +2206,15 @@
     return bundle.location_order.map((key, i) => {
       const loc = bundle.locations[key];
       const isWallingford = key === 'wallingford';
+      const farmoorEstimate = loc.farmoor_flow_estimate || (loc.model_state && loc.model_state.farmoor_flow_estimate);
       const stale = loc.stale && loc.held
         ? `<span class="stale-warning">${loc.held.kind === 'flow' ? 'Forecast held — Farmoor flow unavailable' : 'Forecast held — last run failed'}${loc.held.since ? ` (forecast from ${fmtShortDateTime(loc.held.since)})` : ''}</span>`
         : loc.stale
         ? `<span class="stale-warning">Stale forecast — sensor offline</span>`
         : loc.estimated && loc.estimated.hours >= 4
           ? `<span class="stale-warning">Gauges offline — estimated from ${STRETCH_NAMES[loc.estimated.from] || loc.estimated.from}</span>`
-          : loc.model_state && loc.model_state.farmoor_flow_estimate
-            ? `<span class="stand-in-note">Farmoor flow gauge offline since ${fmtShortDateTime(loc.model_state.farmoor_flow_estimate.since)}; flow estimated from ${loc.model_state.farmoor_flow_estimate.from || 'the river differentials'}</span>`
+          : farmoorEstimate
+            ? `<span class="stand-in-note">Farmoor flow gauge offline since ${fmtShortDateTime(farmoorEstimate.since)}; flow estimated from ${farmoorEstimate.from || 'the river differentials'}</span>`
           : loc.gauge_stand_in
             ? `<span class="stand-in-note">${loc.gauge_stand_in.gauge} gauge offline${loc.gauge_stand_in.since ? ` since ${fmtShortDateTime(loc.gauge_stand_in.since)}` : ''}; using the ${loc.gauge_stand_in.stand_in} gauge instead</span>`
             : '';
@@ -3254,6 +3254,8 @@
     const sharedOn = bundle.location_order.some((k) => (bundle.locations[k] || {}).model === 'hybrid_shared');
     const flowNote = document.getElementById('flow-model-note');
     if (flowNote) flowNote.hidden = !(ON_PREVIEW_PAGE && bundle.location_order.some((k) => (bundle.locations[k] || {}).model === 'hybrid_flow'));
+    const hoodNote = document.getElementById('under-hood-note');
+    if (hoodNote) hoodNote.hidden = !bundle.location_order.some((k) => (bundle.locations[k] || {}).model_state);
     const sharedNote = document.getElementById('shared-model-note');
     if (sharedNote) sharedNote.hidden = !(ON_PREVIEW_PAGE && sharedOn);
     const trialNote = document.getElementById('trial-model-note');
