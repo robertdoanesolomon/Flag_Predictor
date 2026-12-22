@@ -118,18 +118,18 @@ def load(path: Path) -> Dict[str, dict]:
 
 # ---- live ----
 
-def fetch_live_flows(days: int = 28) -> pd.DataFrame:
+def fetch_live_flows(days: float = 28, timeout: float = 30) -> pd.DataFrame:
     """Recent hourly flows for LIVE_FLOWS; a gauge that fails is left out."""
     import requests
     from concurrent.futures import ThreadPoolExecutor
-    since = (pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    since = (pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=days)).floor('h').strftime('%Y-%m-%dT%H:%M:%SZ')
 
     def one(item):
         name, measure = item
         url = f'https://environment.data.gov.uk/flood-monitoring/id/measures/{measure}/readings.json'
         for attempt in range(2):
             try:
-                r = requests.get(url, params={'since': since, '_limit': 10000}, timeout=30)
+                r = requests.get(url, params={'since': since, '_limit': 10000}, timeout=timeout)
                 r.raise_for_status()
                 v = {pd.Timestamp(x['dateTime']): x['value'] for x in r.json().get('items', [])
                      if isinstance(x.get('value'), (int, float))}

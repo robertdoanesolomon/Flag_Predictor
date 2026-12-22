@@ -1529,6 +1529,9 @@ def generate_spaghetti_figure(
                 # The shared catchment model needs every stretch's live frame: run it after the loop.
                 if is_joint(page["model"]):
                     DEFERRED_TRIALS.append(run_trial)
+                    if page["model"] == "hybrid_flow":
+                        from flag_predictor.prediction.flow_live import prefetch
+                        prefetch(project_root)      # its flows arrive while the main forecasts run
                 else:
                     run_trial()
         except Exception as exc:

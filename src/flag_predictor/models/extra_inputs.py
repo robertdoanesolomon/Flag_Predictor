@@ -232,9 +232,19 @@ def fetch_live_soil(days: int = 40) -> Optional[pd.Series]:
         return None
 
 
+_LIVE: dict = {}
+
+
+def live_levels() -> pd.DataFrame:
+    """fetch_live_levels once per process: the main model, the trial models and the Farmoor stand-in share it."""
+    if 'levels' not in _LIVE:
+        _LIVE['levels'] = fetch_live_levels()
+    return _LIVE['levels']
+
+
 def live_extra(index: pd.DatetimeIndex, project_root: Path) -> pd.DataFrame:
     """Extra inputs over a live history frame's hours: live API data, the stored history behind it."""
-    levels = fetch_live_levels()
+    levels = live_levels()
     hist = load_upstream_history(project_root)
     if len(hist):
         levels = levels.combine_first(hist) if len(levels) else hist

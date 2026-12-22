@@ -1652,3 +1652,9 @@ Isis / Godstow / Wallingford; "all gauges" was available at every start):
 - Against the differentials the gain in the forecast is −5% [−13, +2] / −4% [−11, +2] / −3% [−7, +0]: not clear of noise.
 - Weak spot: below 5 m³/s the 7-day error is still 0.43 (differentials 0.63), partly because Farmoor itself is noisy there.
 - Does not help if the EA's whole service is down, since every gauge comes from it. Not yet run against the live feeds.
+
+**Speed (21 Dec 2026).** First live run with `hybrid_flow`: 100 s for the Isis trial, over 90 s of it waiting for the EA (levels fetched three
+times in the run, flows with 30 s timeouts). Now levels are fetched once per run and shared, the flows are fetched in the background during the
+main forecasts (last 3 days only, 12 s timeout, saved flows behind them), all rain members go through each reservoir copy in one pass
+(`candidates.batch_paths`), and the network runs once for the three stretches. Computing on 2 cores without network: 25.1 → 3.7 s; members,
+outcomes, stepped copies and flag outlook identical on the 21 Dec 18:00 slot.

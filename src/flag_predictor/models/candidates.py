@@ -92,6 +92,35 @@ def redesign_predictor(name: str, location: str, models_dir: Path = MODELS_DIR,
     return predict
 
 
+@torch.no_grad()
+def batch_paths(names, location: str, history: pd.DataFrame, rain: np.ndarray, models_dir: Path = MODELS_DIR,
+                extra_features: pd.DataFrame = None) -> np.ndarray:
+    """(M, 241) mean path of several reservoir hybrids for M rain members at once: ensemble_predictor's
+    numbers, without a pass per member. rain (M, 240): mean-station mm/h. The start is the same for every
+    member, so the encoder sees one window and the stores broadcast over the members."""
+    hist, enc_all, rain_hist = _past_inputs(history)
+    if extra_features is not None:
+        enc_all = enc_all.join(extra_features.reindex(enc_all.index))
+    enc_all = enc_all.iloc[-SEQ_LEN:]
+    fut_idx = pd.date_range(hist.index[-1] + pd.Timedelta(hours=1), periods=HORIZON, freq='1h')
+    d0 = float(hist['differential'].iloc[-1])
+    args = (torch.from_numpy(np.asarray(rain, dtype=np.float32)), torch.from_numpy(doy_phase(fut_idx))[None],
+            torch.tensor([rain_hist[-24:].sum()]), torch.tensor([rain_hist[-168:].sum()]),
+            torch.tensor([d0], dtype=torch.float32))
+    total, windows = 0.0, {}
+    for name in names:
+        model, scaler, meta = load_candidate(name, location, models_dir)
+        if getattr(model, 'n_stations', 0) or getattr(model, 'use_flow', False):
+            raise ValueError(f'{name} needs a pass per member')
+        cols = tuple(meta['enc_cols'])
+        if cols not in windows:
+            windows[cols] = enc_all.reindex(columns=list(cols)).to_numpy(dtype=np.float32)
+        out = model(torch.from_numpy(scaler.transform(windows[cols]))[None], *args)
+        total = total + out.numpy().astype(float)
+    total = total / len(names)
+    return np.concatenate([np.full((len(total), 1), d0), total], axis=1)
+
+
 def ensemble_predictor(names, location: str, models_dir: Path = MODELS_DIR, extra_features: pd.DataFrame = None):
     """Mean of several redesign models (e.g. seeds).
 

@@ -31,6 +31,8 @@ FLOWS_FILE = Path('data') / 'live' / 'flows_recent.csv'
 HISTORY_DAYS = 45
 STATE_LAG_H = 48
 MAX_STATE_AGE_DAYS = 40
+# The saved flows are at most a run or two old, so only the last days are asked for, and a slow feed is not waited for.
+FETCH_DAYS, FETCH_TIMEOUT_S = 3, 12
 _cache: Dict[str, object] = {}
 
 
@@ -75,16 +77,42 @@ def advance(state: dict, data: fn.NetData, rain: np.ndarray, base: np.ndarray, u
 # Inputs
 # ---------------------------------------------------------------------------
 
+def _saved_flows(project_root: Path) -> pd.DataFrame:
+    path = Path(project_root) / FLOWS_FILE
+    if not path.exists():
+        return pd.DataFrame()
+    saved = pd.read_csv(path, index_col=0, parse_dates=True)
+    saved.index = saved.index.tz_localize('UTC') if saved.index.tz is None else saved.index
+    return saved
+
+
+def _fetch_flows(project_root: Path) -> pd.DataFrame:
+    """The live flows since shortly before the saved ones end (every gauge's: one that dropped out is caught up)."""
+    saved = _saved_flows(project_root)
+    ends = [saved[c].last_valid_index() if c in saved else None for c in flow_inputs.LIVE_FLOWS]
+    if any(e is None for e in ends):
+        return flow_inputs.fetch_live_flows()
+    behind = (pd.Timestamp.now(tz='UTC') - min(ends)) / pd.Timedelta(days=1)
+    return flow_inputs.fetch_live_flows(days=float(np.clip(behind + 1, FETCH_DAYS, 28)), timeout=FETCH_TIMEOUT_S)
+
+
+def prefetch(project_root: Path) -> None:
+    """Start fetching the flows in the background, while the main forecasts run."""
+    from concurrent.futures import ThreadPoolExecutor
+    if 'flows' not in _cache and 'fetching' not in _cache:
+        pool = ThreadPoolExecutor(1)
+        _cache['fetching'] = pool.submit(_fetch_flows, project_root)
+        pool.shutdown(wait=False)
+
+
 def live_flows(grid: pd.DatetimeIndex, frame: pd.DataFrame, project_root: Path) -> pd.DataFrame:
     """Hourly flows on ``grid``: the live feeds over what earlier runs saved; Farmoor as the main model has it."""
     key = 'flows'
     if key not in _cache:
         path = Path(project_root) / FLOWS_FILE
-        saved = pd.DataFrame()
-        if path.exists():
-            saved = pd.read_csv(path, index_col=0, parse_dates=True)
-            saved.index = saved.index.tz_localize('UTC') if saved.index.tz is None else saved.index
-        live = flow_inputs.fetch_live_flows()
+        saved = _saved_flows(project_root)
+        prefetch(project_root)
+        live = _cache.pop('fetching').result()
         q = live.combine_first(saved) if len(live) else saved
         if not len(q):
             raise RuntimeError('no upstream flows')
@@ -103,8 +131,9 @@ def live_flows(grid: pd.DatetimeIndex, frame: pd.DataFrame, project_root: Path) 
 
 def live_levels(grid: pd.DatetimeIndex, project_root: Path) -> pd.DataFrame:
     if 'levels' not in _cache:
-        from ..models.extra_inputs import fetch_live_levels, load_upstream_history
-        lv, hist = fetch_live_levels(), load_upstream_history(project_root)
+        from ..models import extra_inputs
+        from ..models.extra_inputs import load_upstream_history
+        lv, hist = extra_inputs.live_levels(), load_upstream_history(project_root)
         _cache['levels'] = lv.combine_first(hist) if len(lv) else hist
     return _cache['levels'].reindex(index=grid, columns=list(flow_inputs.LEVELS.values()))
 
@@ -147,9 +176,9 @@ def _models(models_dir: Path):
     return _cache['models']
 
 
-def network_paths(data: fn.NetData, models: list, member_rain: np.ndarray, location: str) -> np.ndarray:
-    """(M, 241) differential for this stretch; member_rain (M, 80, N) mm per 3 h."""
-    k, j, M = len(data.index) - 1, fn.STRETCHES.index(location), len(member_rain)
+def network_steps(data: fn.NetData, models: list, member_rain: np.ndarray) -> np.ndarray:
+    """(M, 80, S) differential at every stretch, 3-hourly; member_rain (M, 80, N) mm per 3 h."""
+    k, M = len(data.index) - 1, len(member_rain)
     fut = pd.date_range(data.index[-1] + pd.Timedelta(hours=1), periods=fn.HORIZON, freq='1h')
     season = torch.from_numpy(fn.season_phase(fut)[fn.STEP_H - 1::fn.STEP_H].astype(np.float32))[None].expand(M, -1)
     row = lambda a: torch.from_numpy(np.asarray(a, np.float32))[None].expand(M, *np.shape(a))   # noqa: E731
@@ -165,23 +194,37 @@ def network_paths(data: fn.NetData, models: list, member_rain: np.ndarray, locat
                          q0=row(data.q_now[k]), reach0=row(data.reach[k]), ratio0=row(data.ratio[k]),
                          z24=row(data.reach24[k]), d0=row(np.nan_to_num(data.d[k])), d24=row(d24),
                          recent=row(data.base + data.recent[k]))
-            tot = tot + D[:, :, j].numpy() / len(models)
-    if not np.isfinite(tot).all():
+            tot = tot + D.numpy() / len(models)
+    return tot
+
+
+def stretch_paths(data: fn.NetData, steps: np.ndarray, location: str) -> np.ndarray:
+    """(M, 241) hourly differential for this stretch, from its reading at t0."""
+    j = fn.STRETCHES.index(location)
+    if not np.isfinite(steps[:, :, j]).all():
         raise RuntimeError('flow network gave no forecast (a tributary has no flow at t0)')
-    return fn.to_hourly(np.full(M, float(data.d[k, j])), tot)
+    return fn.to_hourly(np.full(len(steps), float(data.d[-1, j])), steps[:, :, j])
 
 
 def members_by_tributary(forecast_rain: pd.DataFrame, fut: pd.DatetimeIndex, n_members: int):
     """(names, (M, 80, N) mm per 3 h step on each tributary)."""
-    names, out = [], []
-    for i in range(n_members):
-        cols = {f'{g}_member_{i}': g for n in fn.NODES.values() for g in n.gauges if f'{g}_member_{i}' in forecast_rain}
-        if not cols:
-            continue
-        r = fn.node_rain(forecast_rain[list(cols)].rename(columns=cols).reindex(fut).fillna(0.0)).to_numpy(float)
-        out.append(r.reshape(fn.N_STEP, fn.STEP_H, -1).sum(1))
-        names.append(f'member_{i}')
-    return names, np.stack(out) if out else np.empty((0, fn.N_STEP, len(fn.NODES)))
+    from .hybrid_live import member_rain
+    gauges = list(dict.fromkeys(g for n in fn.NODES.values() for g in n.gauges))
+    names = [f'member_{i}' for i in range(n_members)]
+    names = [m for m in names if any(f'{g}_{m}' in forecast_rain for g in gauges)]
+    if not names:
+        return [], np.empty((0, fn.N_STEP, len(fn.NODES)))
+    r = member_rain(forecast_rain, gauges, fut, names)                                 # (M, G, H)
+    ok = np.isfinite(r)
+    r0 = np.where(ok, r, 0.0)
+    overall = r0.sum(1) / ok.sum(1)
+    out = []
+    for spec in fn.NODES.values():                      # as node_rain: the mean of its gauges that are there, else of all
+        g = [gauges.index(x) for x in spec.gauges]
+        n = ok[:, g].sum(1)
+        out.append(np.where(n > 0, r0[:, g].sum(1) / np.maximum(n, 1), overall))
+    hourly = np.stack(out, -1)                                                         # (M, H, N)
+    return names, hourly.reshape(len(names), fn.N_STEP, fn.STEP_H, -1).sum(2)
 
 
 # ---------------------------------------------------------------------------
@@ -191,33 +234,51 @@ def members_by_tributary(forecast_rain: pd.DataFrame, fut: pd.DatetimeIndex, n_m
 def forecast(location: str, frame: pd.DataFrame, registered: Dict[str, pd.DataFrame], forecast_rain: pd.DataFrame,
              n_members: int, project_root: Path, models_dir: Path, main_members: pd.DataFrame) -> pd.DataFrame:
     """(241, M) differential paths, t0 first: the mix, for the members ``main_members`` has."""
-    from .hybrid_live import checked_rain
     t0 = frame.index[-1]
     if not np.isfinite(float(frame['differential'].iloc[-1])):
         raise ValueError(f'no differential at t0 for {location}')
     if main_members.index[0] != t0:
         raise ValueError(f'the main forecast starts at {main_members.index[0]}, this one at {t0}')
     models = _models(models_dir)
+    names, mr = members_by_tributary(forecast_rain, pd.date_range(t0 + pd.Timedelta(hours=1), periods=fn.HORIZON, freq='1h'),
+                                     n_members)
+    names, mr = zip(*[(n, r) for n, r in zip(names, mr) if n in main_members.columns])
+    data, steps = _run(location, frame, registered, np.stack(mr), project_root, models_dir, models)
+    net = stretch_paths(data, steps, location)
+    print(f"  [flow network] {location}: {len(models)} copies; flows now "
+          + ', '.join(f'{n} {v:.1f}' for n, v in zip(fn.NODE_NAMES, data.q_now[-1])) + ' m³/s; 10-day median '
+          + f"{np.median(net[:, -1]):.2f} m against {np.median(main_members.iloc[-1]):.2f} m from the reservoir hybrid")
+    out = MIX * net.T + (1 - MIX) * main_members[list(names)].to_numpy()
+    return pd.DataFrame(out, index=main_members.index, columns=list(names))
+
+
+def _run(location: str, frame: pd.DataFrame, registered: Dict[str, pd.DataFrame], mr: np.ndarray, project_root: Path,
+         models_dir: Path, models: list):
+    """(inputs, every stretch's paths). The network does all three stretches at once, so the run is kept and used
+    again for the next stretch as long as everything it was given is the same."""
+    from .hybrid_live import checked_rain
+    t0 = frame.index[-1]
+    grid = pd.date_range(t0 - pd.Timedelta(days=HISTORY_DAYS), t0, freq='1h')
+    seen = {s: (frame if s == location else registered.get(s)) for s in fn.STRETCHES}
+    given = [None if f is None else f['differential'].reindex(grid).to_numpy(float) for f in seen.values()]
+    given += [frame['flow_m3s_Farmoor'].reindex(grid).to_numpy(float) if 'flow_m3s_Farmoor' in frame else None, mr]
+    last = _cache.get('run')
+    if last is not None and last[0] == t0 and len(last[1]) == len(given) and all(
+            (a is None and b is None) or (a is not None and b is not None and np.array_equal(a, b, equal_nan=True))
+            for a, b in zip(last[1], given)):
+        return last[2]
     base = models[0][2]['base'].numpy()
     params = flow_inputs.load(Path(models_dir) / INPUTS_FILE)
-    grid = pd.date_range(t0 - pd.Timedelta(days=HISTORY_DAYS), t0, freq='1h')
     rain = checked_rain(grid, project_root)
     path = Path(project_root) / STATE_FILE
     state = read_state(path) if path.exists() else None
     data, nr, used = build(location, frame, registered, rain, live_flows(grid, frame, project_root),
                            live_levels(grid, project_root), params, state, base)
-    names, mr = members_by_tributary(forecast_rain, pd.date_range(t0 + pd.Timedelta(hours=1), periods=fn.HORIZON, freq='1h'),
-                                     n_members)
-    names, mr = zip(*[(n, r) for n, r in zip(names, mr) if n in main_members.columns])
-    net = network_paths(data, models, np.stack(mr), location)
-    k = len(grid) - 1
-    print(f"  [flow network] {location}: {len(models)} copies; flows now "
-          + ', '.join(f'{n} {v:.1f}' for n, v in zip(fn.NODE_NAMES, data.q_now[k])) + ' m³/s; 10-day median '
-          + f"{np.median(net[:, -1]):.2f} m against {np.median(main_members.iloc[-1]):.2f} m from the reservoir hybrid")
+    steps = network_steps(data, models, mr)
+    _cache['run'] = (t0, given, (data, steps))
     # Move the stored state on once a day, from a run that has all three stretches.
     until = t0.floor('D') - pd.Timedelta(hours=STATE_LAG_H)
     if state is not None and until > state['time'] and all(s in registered for s in fn.STRETCHES):
         wet, rec, _, _ = advance(used, data, nr, data.base, until)
         write_state(path, until, wet, rec)
-    out = MIX * net.T + (1 - MIX) * main_members[list(names)].to_numpy()
-    return pd.DataFrame(out, index=main_members.index, columns=list(names))
+    return data, steps

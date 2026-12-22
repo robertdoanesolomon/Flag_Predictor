@@ -141,22 +141,54 @@ class FlowNetworkTests(unittest.TestCase):
         rain = pd.DataFrame({f'Osney_member_{i}': float(i) for i in range(3)}, index=fut)
         seen = []
 
-        def predictor(names, location, **kw):
-            def run(fr, r):                                   # the start it was given, plus its member's rain
-                seen.append(float(fr['differential'].iloc[-1]))
-                return np.concatenate([[0.0], r['Osney'].to_numpy()]) + fr['differential'].iloc[-1]
-            return run
+        def paths(names, location, history, r, models_dir, extra):        # the start it was given, plus the member's rain
+            seen.append(float(history['differential'].iloc[-1]))
+            return np.concatenate([np.zeros((len(r), 1)), r], 1) + seen[-1]
 
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(hl.retrained_members('isis', frame, ['member_0'], Path(tmp), Path(tmp)))
             (Path(tmp) / 'redesign_hybrid_srh26_isis.pt').touch()
             with mock.patch.object(hl, 'rain_forecast', lambda n: rain), \
-                    mock.patch.object(hl, 'ensemble_predictor', predictor), \
+                    mock.patch.object(hl, 'batch_paths', paths), \
                     mock.patch.object(hl, 'variant_extra', lambda *a: None):
                 out = hl.retrained_members('isis', frame, ['member_0', 'member_2'], Path(tmp), Path(tmp))
         self.assertAlmostEqual(seen[0], 0.2 + model_input_offset('isis'))
         self.assertAlmostEqual(out['member_0'].iloc[0], 0.2)
         self.assertAlmostEqual(out['member_2'].iloc[5] - out['member_0'].iloc[5], 2.0)
+
+    def test_one_pass_gives_the_same_paths_as_a_pass_per_member(self):
+        from flag_predictor.models.candidates import batch_paths, ensemble_predictor
+        from flag_predictor.prediction import hybrid_live as hl
+        rng = np.random.default_rng(3)
+        idx = pd.date_range(end='2026-12-01', periods=24 * 60, freq='1h', tz='UTC')
+        gauges = hl.TRAINING_GAUGES['godstow']
+        h = pd.DataFrame(rng.random((len(idx), len(gauges))) * (rng.random((len(idx), 1)) < 0.1), index=idx, columns=gauges)
+        h.insert(0, 'differential', 0.2 + 0.1 * np.sin(np.arange(len(idx)) / 50))
+        h['flow_m3s_Farmoor'] = 12.0
+        fut = pd.date_range(idx[-1] + pd.Timedelta(hours=1), periods=hl.HORIZON, freq='1h')
+        fc = pd.DataFrame({f'{g}_member_{i}': rng.random(hl.HORIZON) * i for g in gauges[:-1] for i in range(3)}, index=fut)
+        members = [f'member_{i}' for i in range(3)]
+        models = Path(__file__).resolve().parents[1] / 'models'
+        names = ['hybrid_srh26', 'hybrid_srh26_s1']
+        extra = pd.DataFrame({'soil_vwc': 35.0}, index=idx)
+        got = batch_paths(names, 'godstow', h, np.nanmean(hl.member_rain(fc, gauges, fut, members), 1), models, extra)
+        one = ensemble_predictor(names, 'godstow', models_dir=models, extra_features=extra)
+        for i, m in enumerate(members):
+            want = one(h, fc[[c for c in fc if c.endswith(m)]].rename(columns=lambda c: c.rsplit('_member_', 1)[0]))
+            np.testing.assert_allclose(got[i], want, atol=1e-5)
+
+    def test_tributary_rain_matches_node_rain_with_a_gauge_missing(self):
+        rng = np.random.default_rng(4)
+        fut = pd.date_range('2026-12-01', periods=fn.HORIZON, freq='1h', tz='UTC')
+        gauges = [g for n in fn.NODES.values() for g in n.gauges]
+        fc = pd.DataFrame({f'{g}_member_{i}': rng.random(fn.HORIZON) for g in dict.fromkeys(gauges) for i in range(2)}, index=fut)
+        fc = fc.drop(columns=['Stanford_member_1', 'Abingdon_member_1'])       # the Ock's: member 1 uses the overall mean
+        fc.iloc[5:9] = np.nan
+        names, got = flow_live.members_by_tributary(fc, fut, 3)
+        self.assertEqual(names, ['member_0', 'member_1'])
+        for i, m in enumerate(names):
+            r = fc[[c for c in fc if c.endswith(m)]].rename(columns=lambda c: c.rsplit('_member_', 1)[0]).fillna(0.0)
+            np.testing.assert_allclose(got[i], fn.node_rain(r).to_numpy().reshape(fn.N_STEP, fn.STEP_H, -1).sum(1))
 
 if __name__ == '__main__':
     unittest.main()

@@ -29,7 +29,7 @@ import pandas as pd
 from ..data.api import fetch_rainfall_data, get_rainfall_forecast_ensemble
 from ..data.gauge_qc import COORDS as GAUGE_COORDS, clean_rain
 from ..data.loader import load_historical_rainfall
-from ..models.candidates import ensemble_predictor
+from ..models.candidates import batch_paths, ensemble_predictor
 from ..models.physics_models import M3S_PER_MM_H
 
 HYBRID_MODELS = ['hybrid_c1_ps'] + [f'hybrid_c1_ps_s{i}' for i in range(1, 5)]
@@ -114,7 +114,7 @@ def register_frame(location: str, frame: pd.DataFrame) -> None:
 
 
 def variant_extra(variant: str, index: pd.DatetimeIndex, project_root: Path) -> pd.DataFrame:
-    key = f'extra_{variant}_{index[0]}_{index[-1]}'
+    key = f'extra_{index[0]}_{index[-1]}'          # the same columns for every variant: fetched once
     if key not in _cache:
         from ..models.extra_inputs import live_extra
         _cache[key] = live_extra(index, project_root)
@@ -536,12 +536,12 @@ def estimate_flow(flow: pd.Series, diffs: Dict[str, pd.Series], maps: Dict[str, 
 
 def _farmoor_from_gauges(raw: pd.Series, models_dir: Path) -> tuple:
     """(estimate, group) of Farmoor flow from the other live gauges (farmoor_fallback.py), or (None, None)."""
-    from ..models.extra_inputs import fetch_live_levels
+    from ..models.extra_inputs import live_levels
     from ..models.flow_inputs import fetch_live_flows
     from . import farmoor_fallback as ff
     if 'farmoor_gauges' not in _cache:
         got = []
-        for fetch in (fetch_live_levels, fetch_live_flows):
+        for fetch in (live_levels, fetch_live_flows):
             try:
                 got.append(fetch())
             except Exception as exc:
@@ -878,6 +878,16 @@ def _joint_forecast(location: str, frame: pd.DataFrame, project_root: Path, n_me
                         rain_hist=frame[gauges].clip(lower=0).mean(axis=1).fillna(0.0).loc[:t0].to_numpy()[-72:])
 
 
+def member_rain(forecast: pd.DataFrame, gauges: List[str], fut: pd.DatetimeIndex, members: List[str]) -> np.ndarray:
+    """(M, G, H) forecast rain (mm/h, >= 0; a missing hour is 0; NaN = the forecast lacks that gauge) from columns
+    '<gauge>_<member>'."""
+    vals = forecast.to_numpy(float) if forecast.index.equals(fut) else forecast.reindex(fut).to_numpy(float)
+    pos = forecast.columns.get_indexer([f'{g}_{m}' for m in members for g in gauges])
+    out = np.nan_to_num(vals.T[pos], nan=0.0).clip(min=0.0)
+    out[pos < 0] = np.nan
+    return out.reshape(len(members), len(gauges), len(fut))
+
+
 def retrained_members(location: str, frame: pd.DataFrame, columns: List[str], project_root: Path, models_dir: Path,
                       variant: str = 'hybrid_srh26') -> Optional[pd.DataFrame]:
     """The retrained main model's path for each rain member in ``columns``, with the main page's input offset.
@@ -889,15 +899,10 @@ def retrained_members(location: str, frame: pd.DataFrame, columns: List[str], pr
     mframe = frame.assign(differential=frame['differential'] + off)
     t0 = frame.index[-1]
     fut = pd.date_range(t0 + pd.Timedelta(hours=1), periods=HORIZON, freq='1h')
-    rain = _to_utc(rain_forecast(len(columns)))
-    predict = ensemble_predictor(names, location, models_dir=models_dir,
-                                 extra_features=variant_extra(variant, frame.index, project_root))
-    out = {}
-    for c in columns:
-        i = int(c.split('_')[-1])
-        cols = {f'{g}_member_{i}': g for g in TRAINING_GAUGES[location] if f'{g}_member_{i}' in rain.columns}
-        out[c] = predict(mframe, rain[list(cols)].rename(columns=cols).reindex(fut).fillna(0.0)) - off
-    return pd.DataFrame(out, index=pd.date_range(t0, periods=HORIZON + 1, freq='1h'))
+    rain = member_rain(_to_utc(rain_forecast(len(columns))), TRAINING_GAUGES[location], fut, columns)
+    paths = batch_paths(names, location, mframe, np.nanmean(rain, axis=1), models_dir,
+                        variant_extra(variant, frame.index, project_root)) - off
+    return pd.DataFrame(paths.T, index=pd.date_range(t0, periods=HORIZON + 1, freq='1h'), columns=list(columns))
 
 
 def _flow_forecast(location: str, merged_frame: pd.DataFrame, project_root: Path, n_members: int, models_dir: Path,
