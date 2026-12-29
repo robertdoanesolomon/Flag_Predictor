@@ -2,6 +2,22 @@
  "version": 1,
  "alerts": [
   {
+   "id": "log:2026-12-29T03:24:25Z:isis:correction:0",
+   "t": "2026-12-29T03:24:25Z",
+   "river": "isis",
+   "kind": "correction",
+   "title": "Isis Flag",
+   "body": "⚪ Correction: please ignore the last alert. Iffley Lock is not close to Black-flag level: it's at 0.17 m. The alert came from a single faulty gauge reading. Sorry!"
+  },
+  {
+   "id": "log:2026-12-29T03:17:00Z:isis:forecast:0",
+   "t": "2026-12-29T03:17:00Z",
+   "river": "isis",
+   "kind": "forecast",
+   "title": "Isis Flag",
+   "body": "⚪ Grey flag, but Iffley Lock possibly at Black-flag level by the end of tomorrow (65%): now 0.39 m. OURCs has kept the flag Grey at this level before. If so, probably overnight today."
+  },
+  {
    "id": "log:2026-12-03T15:30:50Z:godstow:forecast:0",
    "t": "2026-12-03T15:30:50Z",
    "river": "godstow",
@@ -26,6 +42,6 @@
    "body": "⬆️ 🔷 Isis Flag possibly up to Light Blue by the end of tomorrow (60%). If so, probably early afternoon tomorrow."
   }
  ],
- "updated_at": "2026-12-04T16:25:00Z",
+ "updated_at": "2026-12-29T03:36:21Z",
  "note": "Alerts before 4 Dec 2026 recovered from the GitHub Actions logs of the forecast runs (19 Oct - 4 Dec 2026); none were sent before 2 Dec, and no official flag changed in that time."
 }
