@@ -35,6 +35,8 @@ FULL = ['u0', 'du6', 'du24', 'I0', 'G0', 'rp24', 'rp72', 'rf']
 SHORT = ['u0', 'du6', 'du24', 'rp24', 'rp72', 'rf']       # without the differentials (a gauge offline)
 FIT_ABOVE_M = 0.15            # fitted on hours with Iffley above this (run at every level)
 PARAMS_FILE = 'black_flag.json'
+SPIKE_M = 0.30                # a reading this far from the recent median is a gauge fault, not the river
+SPIKE_WINDOW = 5              # readings (15 min apart)
 PATHS_PER_MEMBER = 20
 
 
@@ -56,6 +58,16 @@ class BlackParams:
         return cls({k: {'features': v['features'], 'coef': np.asarray(v['coef'], float),
                         'intercept': np.asarray(v['intercept'], float), 'sd': np.asarray(v['sd'], float)}
                     for k, v in j['models'].items()}, j.get('notes', {}))
+
+
+def drop_spikes(level: pd.Series) -> pd.Series:
+    """Raw Iffley readings without lone bad values: any more than SPIKE_M from the median of the last
+    SPIKE_WINDOW readings (itself included) is dropped. Unlike api.drop_level_glitches this also catches
+    the newest reading, before the level has come back: on 29 Dec 2026 one 1.094 m reading (river 0.17 m)
+    lifted the hourly mean to 0.39 m and sent a false alert. A real jump that big counts from its third
+    reading, 30 min later."""
+    s = level.dropna().sort_index()
+    return s[(s - s.rolling(SPIKE_WINDOW, min_periods=1).median()).abs() <= SPIKE_M]
 
 
 def black_state(level: pd.Series) -> bool:
@@ -142,7 +154,7 @@ def black_forecast(level: pd.Series, t0: pd.Timestamp, I0: float, G0: float, rai
     lv = level.copy()
     lv.index = pd.DatetimeIndex(lv.index)
     lv.index = lv.index.tz_localize('UTC') if lv.index.tz is None else lv.index.tz_convert('UTC')
-    lv = lv.resample('1h').mean()
+    lv = drop_spikes(lv).resample('1h').mean()
     t0 = pd.Timestamp(t0)
     t0 = t0.tz_localize('UTC') if t0.tz is None else t0.tz_convert('UTC')
     f = start_features(lv, t0, I0, G0, rain_hist)

@@ -5,6 +5,7 @@ Send flag alerts after a forecast run (called from .github/workflows/update_figu
     python push/send_push.py                 # decide (push/alerts.py) and send
     python push/send_push.py --dry-run       # print what would be sent, change nothing
     python push/send_push.py --test [isis|godstow]   # send a test notification to everyone (or one stretch)
+    python push/send_push.py --correct isis --text "Correction: ..."   # withdraw a wrong alert, by hand
 
 Reads docs/forecast_data.json (the main page's forecast: alerts never come from a trial model); sign-ups, the VAPID private key and the alert state come
 from the Cloudflare KV namespace (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID). Without those it
@@ -75,11 +76,21 @@ def send(cf: Cloudflare, msgs: list, subs: list) -> dict:
     return {'sent': sent, 'failed': failed, 'removed': removed}
 
 
+def correction(river: str, text: str) -> dict:
+    """A hand-written correction. It has the forecast alerts' tag, so it replaces the wrong one on the phone."""
+    return {'river': river, 'title': f'{NAMES[river]} Flag', 'body': ' '.join(text.split()),
+            'url': SITE_URL, 'tag': f'flag-{river}'}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--test', nargs='?', const='all', choices=['all', *RIVERS])
+    ap.add_argument('--correct', choices=RIVERS, help='send --text to this stretch, replacing its last alert')
+    ap.add_argument('--text', default='')
     args = ap.parse_args()
+    if args.correct and not args.text.strip():
+        ap.error('--correct needs --text')
     cf = Cloudflare()
     if not cf.configured:
         print('[alerts] Cloudflare not configured; no alerts sent')
@@ -99,6 +110,16 @@ def main() -> None:
         result = send(cf, msgs, subs)
         print('[alerts]', result)
         alert_log.write(cf, msgs, 'test', {'signups': by_river, **result})
+        return
+
+    if args.correct:
+        msgs = [correction(args.correct, args.text)]
+        print('[alerts] correction:', json.dumps(msgs, ensure_ascii=False))
+        if args.dry_run:
+            return
+        result = send(cf, msgs, subs)
+        print('[alerts]', result)
+        alert_log.write(cf, msgs, 'correction', {'signups': by_river, **result})
         return
 
     if not BUNDLE.exists():

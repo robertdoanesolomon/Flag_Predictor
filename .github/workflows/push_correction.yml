@@ -1,0 +1,35 @@
+name: Send a flag alert correction
+
+# Withdraws a wrong alert: sends the text below to every phone signed up for the stretch, in place of
+# its last forecast alert, and logs it on /alerts. Only ever run by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stretch:
+        description: "Which stretch's alert was wrong"
+        type: choice
+        options: [isis, godstow]
+        required: true
+      text:
+        description: "The message (the title is the stretch, e.g. Isis Flag)"
+        type: string
+        required: true
+
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STRETCH: ${{ inputs.stretch }}
+      TEXT: ${{ inputs.text }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pywebpush
+      - run: python push/send_push.py --correct "$STRETCH" --text "$TEXT"

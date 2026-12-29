@@ -47,6 +47,28 @@ class BlackFlagTests(unittest.TestCase):
         self.assertTrue(0.0 <= o['windows']['tomorrow'] <= 1.0)
         self.assertIsNone(BF.black_forecast(self.level([0.3, 0.3]), self.t0, 0.9, 1.0, np.zeros(72), np.zeros((10, 240)), ROOT / 'models'))
 
+    def test_lone_gauge_spike_is_ignored(self):
+        """29 Dec 2026: 1.094 m at 02:45, river about 0.17 m, gave a false 65% Black alert."""
+        t0 = pd.Timestamp('2026-12-29 02:00', tz='UTC')
+        idx = pd.date_range('2026-12-27 00:00', '2026-12-29 02:45', freq='15min', tz='UTC')
+        lv = pd.Series(0.17, index=idx)
+        lv.iloc[-4:] = [0.168, 0.163, 0.130, 1.094]
+        lv.loc[pd.Timestamp('2026-12-28 03:00', tz='UTC')] = 1.094       # an older one too
+        o = BF.black_forecast(lv, t0, 0.04, 0.15, np.zeros(72), np.zeros((10, 240)), ROOT / 'models')
+        self.assertFalse(o['black_now'])
+        self.assertAlmostEqual(o['level_m'], 0.154, places=3)
+        self.assertLess(o['windows']['tomorrow'], 0.05)
+
+    def test_real_jump_counts_from_its_third_reading(self):
+        idx = pd.date_range('2026-12-29 00:00', periods=13, freq='15min', tz='UTC')
+        lv = pd.Series(np.r_[np.full(10, 0.1), np.full(3, 0.5)], index=idx)
+        self.assertEqual(BF.drop_spikes(lv.iloc[:12]).iloc[-1], 0.1)
+        self.assertEqual(BF.drop_spikes(lv).iloc[-1], 0.5)
+
+    def test_fast_flood_rise_is_kept(self):
+        lv = pd.Series(np.linspace(0.01, 0.76, 97), pd.date_range('2024-11-24', periods=97, freq='15min', tz='UTC'))
+        self.assertEqual(len(BF.drop_spikes(lv)), 97)
+
 
 if __name__ == '__main__':
     unittest.main()

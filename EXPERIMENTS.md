@@ -914,6 +914,12 @@ Reliability, Red → Black within 24 h:
 flag is Black, Iffley is within 6 cm of 0.42 m, or there is at least a 10 %
 chance of Black by the end of tomorrow.
 
+**Lone gauge spikes (29 Dec 2026).** One Iffley reading of 1.094 m at 02:45 (river 0.17 m) lifted the
+hourly mean to 0.39 m and the Black chance from 0 to 64 %, which sent a false alert. `drop_spikes` now
+drops any reading more than 0.30 m from the median of the last five before the hourly mean. On the
+readings of 24-29 Dec it removes the seven spikes of about 1.09 m and nothing else (485 of 492 kept). A
+real jump that big counts from its third reading, 30 min later.
+
 ## Gauges offline: estimate from the neighbouring stretch (Oct 2026)
 
 While a stretch's gauges are offline (last reading more than 4 h old) and its
